@@ -1,8 +1,9 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
 
 import { addDays, type WeekPlanEntry, weekStart } from '../../shared/week-plan.ts';
 import { fetchWeekPlan, weekPlanBoundsQuery, weekPlanPollMs, weekPlanQuery } from '../api.ts';
+import { queryClient } from '../query-client.ts';
 import { currentWeekStart } from './dates.ts';
 import { batchRange, lastStreamWeek, nextBatch, weeksNewestFirst } from './stream.ts';
 
@@ -15,6 +16,23 @@ function entriesOfWeek(entries: WeekPlanEntry[], start: string): WeekPlanEntry[]
 }
 
 /**
+ * Reads the entries from `from` to `to`, and fills the cache of each week in
+ * the range. `to` is the last day of a week.
+ */
+async function readWeeks(from: string, to: string) {
+  const startedAt = Date.now();
+  const entries = await fetchWeekPlan(from, to);
+  for (const start of weeksNewestFirst(from, addDays(to, -6))) {
+    const { queryKey } = weekPlanQuery(start);
+    // A change in the week panel, or a newer read, may have updated the week while this request
+    // ran, and this data would undo it.
+    const updatedAt = queryClient.getQueryState(queryKey)?.dataUpdatedAt ?? 0;
+    if (updatedAt <= startedAt) queryClient.setQueryData(queryKey, entriesOfWeek(entries, start));
+  }
+  return entries;
+}
+
+/**
  * Reads the weeks of the week stream. The current and the future weeks are
  * read in one request, and polled. The past weeks are read in batches of ten,
  * older batches on demand, and not polled, because they rarely change.
@@ -24,30 +42,18 @@ function entriesOfWeek(entries: WeekPlanEntry[], start: string): WeekPlanEntry[]
  * the stream at once.
  */
 export function useWeekStream() {
-  const queryClient = useQueryClient();
   const current = currentWeekStart();
   const bounds = useQuery(weekPlanBoundsQuery);
   const first = bounds.data?.first ?? null;
   const lastWeek = lastStreamWeek(current, bounds.data?.last ?? null);
+  // A failed poll sets the error status but keeps the data, so the stream goes by the data.
+  const hasBounds = bounds.data !== undefined;
   const hasPast = first !== null && weekStart(first) < current;
-
-  const readWeeks = async (from: string, to: string) => {
-    const entries = await fetchWeekPlan(from, to);
-    // While a change is saving, the cache of its week already shows it, and this data may not.
-    const saving = queryClient.isMutating({ mutationKey: ['week-plan'] }) > 0;
-    for (const start of weeksNewestFirst(from, addDays(to, -6))) {
-      const { queryKey } = weekPlanQuery(start);
-      if (!saving || !queryClient.getQueryData(queryKey)) {
-        queryClient.setQueryData(queryKey, entriesOfWeek(entries, start));
-      }
-    }
-    return entries;
-  };
 
   const future = useQuery({
     queryKey: ['week-stream', 'future', current, lastWeek],
     queryFn: () => readWeeks(current, addDays(lastWeek, 6)),
-    enabled: bounds.isSuccess,
+    enabled: hasBounds,
     refetchInterval: weekPlanPollMs,
   });
 
@@ -59,13 +65,13 @@ export function useWeekStream() {
     },
     initialPageParam: addDays(current, -7),
     getNextPageParam: (_page, _pages, newest) => nextBatch(newest, first),
-    enabled: bounds.isSuccess && hasPast,
+    enabled: hasBounds && hasPast,
     // Past weeks change only through the week panel, which updates the cache of the week.
     staleTime: Infinity,
   });
 
   const weeks = useMemo((): StreamWeek[] => {
-    if (!bounds.isSuccess) return [];
+    if (!hasBounds) return [];
     const futureWeeks = weeksNewestFirst(current, lastWeek).map((start) => ({
       start,
       entries: future.data && entriesOfWeek(future.data, start),
@@ -81,21 +87,24 @@ export function useWeekStream() {
       }));
     });
     return [...futureWeeks, ...pastWeeks];
-  }, [bounds.isSuccess, current, lastWeek, future.data, hasPast, past.data, first]);
+  }, [hasBounds, current, lastWeek, future.data, hasPast, past.data, first]);
+
+  const { hasNextPage, isFetching, fetchNextPage } = past;
+  const loadOlder = useCallback(() => {
+    if (hasNextPage && !isFetching) void fetchNextPage();
+  }, [hasNextPage, isFetching, fetchNextPage]);
 
   return {
     /** Newest first. Empty until the dates of the oldest and the newest entry are known. */
     weeks,
     current,
     isPending: bounds.isPending,
-    isError: bounds.isError || future.isError,
+    // A failed poll keeps the earlier data, so the error shows only when there is no data at all.
+    isError: (bounds.isError && !bounds.data) || (future.isError && !future.data),
     /** Whether reading the older weeks failed. Asking again retries. */
     olderFailed: past.isError,
     /** Whether older weeks exist that aren't read yet. */
-    hasOlder: !bounds.isSuccess || (hasPast && (!past.data || past.hasNextPage)),
-    loadingOlder: past.isFetching,
-    loadOlder: () => {
-      if (past.hasNextPage && !past.isFetching) void past.fetchNextPage();
-    },
+    hasOlder: !hasBounds || (hasPast && (!past.data || past.hasNextPage)),
+    loadOlder,
   };
 }

@@ -54,31 +54,51 @@ function WeekStream() {
 
   const stripRef = useRef<HTMLDivElement>(null);
   const currentWeekRef = useRef<HTMLElement>(null);
-  const restored = useElementScrollRestoration({ id: scrollRestorationId });
-  const placed = useRef(false);
+  const restoredX = useElementScrollRestoration({ id: scrollRestorationId })?.scrollX;
+  // The strip stays hidden until it is placed, so that the user doesn't see it jump.
+  const [placed, setPlaced] = useState(false);
+  // How far the current week was from the right edge of the strip, to keep it there when weeks are
+  // added on the right. The weeks move with that edge when the week panel opens or closes.
+  const currentWeekOffset = useRef<number | null>(null);
+  const futureWeeks = weeks.filter((w) => w.start >= current).length;
+
+  const rememberCurrentWeek = () => {
+    currentWeekOffset.current = offsetFromRight(stripRef.current, currentWeekRef.current);
+  };
 
   // Opens on the current week at the right edge, or where the user was before opening a recipe.
   useLayoutEffect(() => {
     const strip = stripRef.current;
     const week = currentWeekRef.current;
-    if (placed.current || !strip || !week) return;
-    if (restored) {
-      placed.current = true;
-      strip.scrollLeft = restored.scrollX;
+    if (placed || !strip || !week) return;
+    const target =
+      restoredX ??
+      strip.scrollLeft +
+        week.getBoundingClientRect().right +
+        parseFloat(getComputedStyle(strip).paddingRight) -
+        strip.getBoundingClientRect().right;
+    // The weeks are in reverse order, so the scroll position is 0 at the right edge and negative
+    // to the left of it. Until enough past weeks arrive, the strip may not scroll that far.
+    if (target < strip.clientWidth - strip.scrollWidth && hasOlder && !stream.olderFailed) {
+      loadOlder();
       return;
     }
-    const padding = parseFloat(getComputedStyle(strip).paddingRight);
-    const target =
-      strip.scrollLeft +
-      week.getBoundingClientRect().right +
-      padding -
-      strip.getBoundingClientRect().right;
-    // The weeks are in reverse order, so the scroll position is 0 at the right edge and negative
-    // to the left of it. Until the past weeks arrive, the strip may not scroll that far.
-    if (target < strip.clientWidth - strip.scrollWidth && hasOlder) return;
-    placed.current = true;
     strip.scrollLeft = target;
-  });
+    currentWeekOffset.current = offsetFromRight(strip, week);
+    setPlaced(true);
+  }, [placed, weeks, restoredX, hasOlder, loadOlder, stream.olderFailed]);
+
+  // A week added on the right, such as one planned further ahead, would push the weeks in view
+  // to the left, because the scroll position counts from the right edge.
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    const offset = offsetFromRight(strip, currentWeekRef.current);
+    if (!placed || !strip || offset === null || currentWeekOffset.current === null) return;
+    strip.scrollLeft += currentWeekOffset.current - offset;
+    rememberCurrentWeek();
+    // Only a change in the number of future weeks moves the weeks in view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [futureWeeks]);
 
   // Reads the next older batch once the user has scrolled past the middle of the loaded weeks,
   // so that it's there before the user reaches the end.
@@ -123,9 +143,14 @@ function WeekStream() {
           // older weeks added on the left don't move the weeks in view.
           <div
             ref={stripRef}
-            onScroll={checkOlder}
+            onScroll={() => {
+              checkOlder();
+              rememberCurrentWeek();
+            }}
             data-scroll-restoration-id={scrollRestorationId}
-            className="flex flex-row-reverse items-start gap-3.5 overflow-x-auto px-6 pt-1 pb-4.5 [scrollbar-width:thin]"
+            className={`flex flex-row-reverse items-start gap-3.5 overflow-x-auto px-6 pt-1 pb-4.5 [scrollbar-width:thin] ${
+              placed ? '' : 'invisible'
+            }`}
           >
             <EndCard title={t('weekStream.noLater')} text={t('weekStream.noLaterHint')} />
             {weeks.map((week) => (
@@ -136,6 +161,7 @@ function WeekStream() {
                 initial={week.entries}
                 current={current}
                 showDays={showDays}
+                draggable={panel.open}
               />
             ))}
             {hasOlder ? (
@@ -149,6 +175,13 @@ function WeekStream() {
       <WeekPanel panel={panel} source={dropSource} />
     </div>
   );
+}
+
+/** How far the right edge of the week is from the right edge of the strip, in pixels. */
+function offsetFromRight(strip: HTMLElement | null, week: HTMLElement | null): number | null {
+  return strip && week
+    ? strip.getBoundingClientRect().right - week.getBoundingClientRect().right
+    : null;
 }
 
 function DaysSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
@@ -189,8 +222,10 @@ function WeekColumn(props: {
   initial: WeekPlanEntry[] | undefined;
   current: string;
   showDays: boolean;
+  /** Whether the entries can be dragged. Only an open week panel takes them. */
+  draggable: boolean;
 }) {
-  const { ref, start, initial, current, showDays } = props;
+  const { ref, start, initial, current, showDays, draggable } = props;
   const { t } = useTranslation();
   const format = useFormatDay();
   // The stream's requests fill this cache, and the week panel changes it. The column never reads
@@ -252,7 +287,7 @@ function WeekColumn(props: {
                 {format.shortWeekday(date)} {format.dayMonth(date)}
               </span>
               {day.map((entry) => (
-                <StreamEntry key={entry.id} start={start} entry={entry} />
+                <StreamEntry key={entry.id} start={start} entry={entry} draggable={draggable} />
               ))}
               {day.length === 0 && (
                 <span className="mx-1 my-0.5 rounded-[9px] border-[1.5px] border-dashed border-line px-2.5 py-2 text-[13px] text-faint">
@@ -263,7 +298,9 @@ function WeekColumn(props: {
           );
         })
       ) : entries.length ? (
-        entries.map((entry) => <StreamEntry key={entry.id} start={start} entry={entry} />)
+        entries.map((entry) => (
+          <StreamEntry key={entry.id} start={start} entry={entry} draggable={draggable} />
+        ))
       ) : (
         <span className="mx-1 my-0.5 rounded-[9px] border-[1.5px] border-dashed border-line px-2.5 py-2 text-[13px] text-faint">
           {t('weekStream.notPlanned')}
@@ -274,10 +311,11 @@ function WeekColumn(props: {
 }
 
 const entryClass =
-  'flex cursor-grab items-center gap-2.5 rounded-[10px] p-1 text-ink no-underline select-none [-webkit-touch-callout:none] hover:bg-field-soft';
+  'flex items-center gap-2.5 rounded-[10px] p-1 text-ink no-underline hover:bg-field-soft';
 
 /** An entry that the user can drag to the week panel. An entry with a recipe links to it. */
-function StreamEntry({ start, entry }: { start: string; entry: WeekPlanEntry }) {
+function StreamEntry(props: { start: string; entry: WeekPlanEntry; draggable: boolean }) {
+  const { start, entry, draggable } = props;
   const backState = useBackState('weekTabs.stream');
   const [dragging, setDragging] = useState(false);
   const drag = useDragSource({
@@ -285,10 +323,13 @@ function StreamEntry({ start, entry }: { start: string; entry: WeekPlanEntry }) 
     itemKey: `${start} ${entry.id}`,
     // A swipe over the weeks must still scroll them.
     longPress: true,
+    disabled: !draggable,
     onDraggingChange: setDragging,
   });
   const { recipe } = entry;
-  const className = `${entryClass} ${dragging ? 'opacity-40' : ''}`;
+  const className = `${entryClass} ${
+    draggable ? 'cursor-grab select-none [-webkit-touch-callout:none]' : ''
+  } ${dragging ? 'opacity-40' : ''}`;
   const text = <span className="text-sm leading-tight font-medium">{entry.text}</span>;
 
   if (!recipe) {
