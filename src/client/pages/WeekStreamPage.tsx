@@ -91,9 +91,24 @@ function WeekStream() {
   }, [hasOlder, loadOlder]);
   useEffect(checkOlder, [checkOlder, weeks.length]);
 
+  // Extends the strip to the bottom of the window, so that its scroll bar is at the bottom when the
+  // weeks are short. The header above it can wrap, so its height is measured.
+  const showStrip = !stream.isPending && !stream.isError;
+  useLayoutEffect(() => {
+    const strip = stripRef.current;
+    if (!showStrip || !strip) return;
+    const fit = () => {
+      const top = strip.getBoundingClientRect().top + window.scrollY;
+      strip.style.minHeight = `calc(100dvh - ${top}px)`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [showStrip]);
+
   return (
     <div className="flex items-start">
-      <main className="flex min-w-0 flex-1 flex-col gap-5 pt-6 pb-10">
+      <main className="flex min-w-0 flex-1 flex-col gap-5 pt-6">
         <h1 className="sr-only">{t('weekTabs.stream')}</h1>
         <div className="flex items-center gap-5 px-6">
           <WeekTabs current="stream" />
