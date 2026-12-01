@@ -31,9 +31,9 @@ The board titles are in Finnish:
   ways to mark a recipe photo as an illustration (badge, tint, dashed frame,
   caption, blur).
 - `Placeholders`: placeholder images for recipes with no photo.
-- `InspoStrip`, `InspoMap`, `InspoMatrix`, `InspoPlan`: alternative views of
-  the week plan history (week stream, food map, meal rhythm, planning from
-  suggestions).
+- `InspoStrip`, `InspoMap`, `InspoPlan`: alternative views of the week plan
+  history (week stream with a week panel to drag meals into, food map,
+  planning from suggestions).
 - `BrowseSidebar`, `BrowseTray`, `BrowsePicker`, `BrowseDrag`: alternative
   ways to add recipes to next week's plan from the recipe list (side panel,
   week tray, day picker in the card, drag to a sliding week panel).
@@ -46,8 +46,8 @@ for colors, spacing, type and structure, and open the canvas to see them.
 
 ## Last sync
 
-- Canvas version: `1795624907-ce34`
-- Date: 2026-11-25
+- Canvas version: `1796146292-fa4b`
+- Date: 2026-12-01
 
 ## Sync
 
