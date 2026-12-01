@@ -48,6 +48,9 @@ export const WeekPlanQuery = z
   });
 export type WeekPlanQuery = z.infer<typeof WeekPlanQuery>;
 
+/** The dates of the oldest and the newest entry of the plan, or null when the plan is empty. */
+export type WeekPlanBounds = { first: string | null; last: string | null };
+
 const EntryText = z.string().trim().min(1);
 
 /** A new entry. Without a position, the entry goes last on its date. */

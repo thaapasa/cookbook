@@ -44,3 +44,16 @@ export function useFormatDay() {
     },
   };
 }
+
+/** How far the week that starts on `start` is from now: "Ensi viikko", "Tämä viikko", "3 vk päästä" or "2 vk sitten". */
+export function useWeekTitle(start: string): string {
+  const { t } = useTranslation();
+  const weeks = Math.round(
+    (Date.parse(start) - Date.parse(currentWeekStart())) / (7 * 24 * 60 * 60 * 1000),
+  );
+  if (weeks === 0) return t('weekTitle.thisWeek');
+  if (weeks === 1) return t('weekTitle.nextWeek');
+  return weeks > 1
+    ? t('weekTitle.weeksAhead', { count: weeks })
+    : t('weekTitle.weeksAgo', { count: -weeks });
+}

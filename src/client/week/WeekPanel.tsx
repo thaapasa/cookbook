@@ -4,8 +4,12 @@ import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react'
 import { Button } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
-import type { RecipeSummary } from '../../shared/recipe.ts';
-import { addDays, weekDates, type WeekPlanEntry } from '../../shared/week-plan.ts';
+import {
+  addDays,
+  type AddEntryInput,
+  weekDates,
+  type WeekPlanEntry,
+} from '../../shared/week-plan.ts';
 import { weekPlanQuery } from '../api.ts';
 import { useBackState } from '../back.tsx';
 import {
@@ -19,13 +23,22 @@ import { RecipeThumb } from '../components/RecipePhoto.tsx';
 import { useActiveDragType, useDragSource, useDropTarget } from '../editor/sortable.tsx';
 import { useMediaQuery } from '../media.ts';
 import { useWeekPlanChanges } from './changes.ts';
-import { currentWeekStart, useFormatDay } from './dates.ts';
+import { useFormatDay, useWeekTitle } from './dates.ts';
 import type { usePanelState } from './panel-state.ts';
 
-/** The drag type of the recipe cards of the recipe list. */
-export const recipeDragType = 'application/x-cookbook-recipe';
 const entryDragType = 'application/x-cookbook-week-panel-entry';
-const dropTypes = [recipeDragType, entryDragType];
+
+/** The items of a page that the user can drop on a day of the panel to add an entry. */
+export type PanelDropSource = {
+  /** The drag type of the items. */
+  type: string;
+  /** The new entry for the item with the key, or undefined if the item is gone. */
+  toEntry: (key: string) => Pick<AddEntryInput, 'text' | 'recipeId'> | undefined;
+  /** Tells how to add the items. */
+  hint: string;
+  /** Tells how to start a drag on a touchscreen. */
+  touchHint: string;
+};
 
 /** How far a press on the handle moves sideways before it opens or closes the panel, in pixels. */
 const swipeDistance = 24;
@@ -33,14 +46,14 @@ const swipeDistance = 24;
 const panelId = 'week-panel';
 
 /**
- * A panel beside the recipe list that shows one week of the plan. Recipe cards
+ * A panel beside a page that shows one week of the plan. Items of the page
  * dropped on a day add an entry, and entries can be dragged to other days.
  */
 export function WeekPanel(props: {
   panel: ReturnType<typeof usePanelState>;
-  findRecipe: (id: string) => RecipeSummary | undefined;
+  source: PanelDropSource;
 }) {
-  const { panel, findRecipe } = props;
+  const { panel, source } = props;
   return (
     <div
       className={`sticky top-0 flex max-h-dvh flex-none items-start gap-3 py-6 ${panel.open ? 'pr-6' : ''}`}
@@ -57,7 +70,7 @@ export function WeekPanel(props: {
           start={panel.start}
           onStartChange={(start) => panel.update({ open: true, start })}
           onEdit={panel.touch}
-          findRecipe={findRecipe}
+          source={source}
         />
       )}
     </div>
@@ -120,9 +133,9 @@ function WeekPlanPanel(props: {
   start: string;
   onStartChange: (start: string) => void;
   onEdit: () => void;
-  findRecipe: (id: string) => RecipeSummary | undefined;
+  source: PanelDropSource;
 }) {
-  const { start, onStartChange, onEdit, findRecipe } = props;
+  const { start, onStartChange, onEdit, source } = props;
   const { t } = useTranslation();
   const format = useFormatDay();
   const plan = useQuery(weekPlanQuery(start));
@@ -131,12 +144,13 @@ function WeekPlanPanel(props: {
   const coarsePointer = useMediaQuery('(pointer: coarse)');
   const title = useWeekTitle(start);
   const entries = plan.data ?? [];
+  const dropTypes = [source.type, entryDragType];
 
   const dropOn = (date: string, key: string, type: string) => {
     onEdit();
-    if (type === recipeDragType) {
-      const recipe = findRecipe(key);
-      if (recipe) changes.add({ date, text: recipe.title, recipeId: recipe.id });
+    if (type === source.type) {
+      const entry = source.toEntry(key);
+      if (entry) changes.add({ date, ...entry });
     } else {
       const entry = entries.find((e) => e.id === key);
       if (entry && entry.date !== date) changes.update({ id: key, date });
@@ -197,6 +211,7 @@ function WeekPlanPanel(props: {
               key={date}
               date={date}
               entries={entries.filter((e) => e.date === date)}
+              dropTypes={dropTypes}
               onDrop={(key, type) => dropOn(date, key, type)}
               onRemove={remove}
             />
@@ -213,8 +228,8 @@ function WeekPlanPanel(props: {
         {t('weekPanel.edit')}
       </Link>
       <p className="text-[13px] text-muted">
-        {t('weekPanel.hint')}
-        {coarsePointer && ` ${t('weekPanel.touchHint')}`}
+        {source.hint}
+        {coarsePointer && ` ${source.touchHint}`}
       </p>
     </aside>
   );
@@ -223,26 +238,14 @@ function WeekPlanPanel(props: {
 const navButton =
   'grid size-10 flex-none cursor-pointer place-items-center rounded-full border border-line bg-card text-ink hover:text-accent-strong';
 
-/** "Ensi viikko", "Tämä viikko", "3 vk päästä" or "2 vk sitten". */
-function useWeekTitle(start: string): string {
-  const { t } = useTranslation();
-  const weeks = Math.round(
-    (Date.parse(start) - Date.parse(currentWeekStart())) / (7 * 24 * 60 * 60 * 1000),
-  );
-  if (weeks === 0) return t('weekPanel.thisWeek');
-  if (weeks === 1) return t('weekPanel.nextWeek');
-  return weeks > 1
-    ? t('weekPanel.weeksAhead', { count: weeks })
-    : t('weekPanel.weeksAgo', { count: -weeks });
-}
-
 function DayRow(props: {
   date: string;
   entries: WeekPlanEntry[];
+  dropTypes: string[];
   onDrop: (key: string, type: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const { date, entries, onDrop, onRemove } = props;
+  const { date, entries, dropTypes, onDrop, onRemove } = props;
   const { t } = useTranslation();
   const format = useFormatDay();
   const { ref, position } = useDropTarget<HTMLLIElement>(

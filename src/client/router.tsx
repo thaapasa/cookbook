@@ -18,6 +18,7 @@ import { RecipeListPage } from './pages/RecipeListPage.tsx';
 import { RecipePage } from './pages/RecipePage.tsx';
 import { WeekEditPage } from './pages/WeekEditPage.tsx';
 import { WeekPage } from './pages/WeekPage.tsx';
+import { WeekStreamPage } from './pages/WeekStreamPage.tsx';
 import { queryClient } from './query-client.ts';
 import { currentWeekStart, normalizeWeekStart } from './week/dates.ts';
 
@@ -141,6 +142,12 @@ const weekViewRoute = createRoute({
   component: WeekPage,
 });
 
+const weekStreamRoute = createRoute({
+  getParentRoute: () => mainRoute,
+  path: '/week/stream',
+  component: WeekStreamPage,
+});
+
 const weekEditRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/week/$start/edit',
@@ -157,6 +164,7 @@ export const router = createRouter({
       profileRoute,
       weekRoute,
       weekViewRoute,
+      weekStreamRoute,
     ]),
     newRecipeRoute,
     editRecipeRoute,

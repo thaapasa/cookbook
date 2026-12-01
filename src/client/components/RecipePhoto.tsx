@@ -99,16 +99,24 @@ export function RecipeThumb(props: {
   photo: Photo | null;
   className?: string;
   iconSize?: number;
+  loading?: 'lazy' | 'eager';
 }) {
-  const { recipeId, photo, className = '', iconSize } = props;
+  const { recipeId, photo, className = '', iconSize, loading } = props;
   if (photo) {
     const url = photo.sizes[0]?.url ?? photo.url;
     if (!photo.illustration) {
-      return <img src={url} alt="" className={`flex-none object-cover ${className}`} />;
+      return (
+        <img src={url} alt="" loading={loading} className={`flex-none object-cover ${className}`} />
+      );
     }
     return (
       <span className={`relative block flex-none overflow-hidden ${className}`}>
-        <img src={url} alt="" className={`size-full object-cover ${illustrationFilter}`} />
+        <img
+          src={url}
+          alt=""
+          loading={loading}
+          className={`size-full object-cover ${illustrationFilter}`}
+        />
         <IllustrationTone />
       </span>
     );

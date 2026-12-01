@@ -17,6 +17,7 @@ import { RecipeThumb } from '../components/RecipePhoto.tsx';
 import { RequireUser } from '../components/RequireUser.tsx';
 import { useFormatMinutes } from '../format.ts';
 import { currentWeekStart, today, useFormatDay } from '../week/dates.ts';
+import { WeekTabs } from '../week/WeekTabs.tsx';
 
 const route = getRouteApi('/_main/week/$start');
 
@@ -37,21 +38,20 @@ function WeekView() {
   const end = addDays(start, 6);
 
   return (
-    <main className="mx-auto flex max-w-290 flex-col gap-4 px-4 pt-5 pb-12 sm:gap-7 sm:px-6 sm:pt-9 sm:pb-18">
-      <div className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-4 sm:items-end sm:gap-y-2.5">
-        <h1 className="font-display text-[clamp(34px,5vw,52px)] leading-[1.05] font-bold tracking-[-0.03em]">
-          {t('week.heading')}
-        </h1>
+    <main className="mx-auto flex max-w-290 flex-col gap-4 px-4 pt-5 pb-12 sm:gap-7 sm:px-6 sm:pt-6 sm:pb-18">
+      <h1 className="sr-only">{t('week.heading')}</h1>
+      <div className="flex items-center gap-x-5 gap-y-4">
+        <WeekTabs current="plan" />
+        <WeekNav start={start} className="max-sm:flex-1" />
         <Link
           to="/week/$start/edit"
           params={{ start }}
           state={backState}
-          className={`${primaryButtonClass} col-start-2 row-start-1 max-sm:size-11 max-sm:px-0 sm:row-span-2 sm:min-h-12`}
+          className={`${primaryButtonClass} ml-auto flex-none max-sm:size-11 max-sm:px-0`}
         >
           <PencilIcon />
           <span className="max-sm:sr-only">{t('week.edit')}</span>
         </Link>
-        <WeekNav start={start} className="col-span-2 sm:col-span-1" />
       </div>
 
       {plan.isPending ? (

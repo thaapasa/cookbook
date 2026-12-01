@@ -9,7 +9,8 @@ import type { MouseEvent, ReactNode } from 'react';
 import { z } from 'zod';
 
 /** Names of the pages that a back link can lead to, as translation keys. */
-export type BackLabel = 'common.back' | 'recipe.allRecipes' | 'recipe.weekPlan' | 'weekEdit.title';
+export type BackLabel =
+  'common.back' | 'recipe.allRecipes' | 'recipe.weekPlan' | 'weekEdit.title' | 'weekTabs.stream';
 
 /**
  * Search params of the pages that other systems link to. The integration API

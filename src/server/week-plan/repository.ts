@@ -3,6 +3,7 @@ import type postgres from 'postgres';
 import type {
   AddEntry,
   UpdateEntry,
+  WeekPlanBounds,
   WeekPlanChange,
   WeekPlanEntry,
   WeekPlanSnapshot,
@@ -66,6 +67,14 @@ async function readEntry(tx: Tx, id: string): Promise<WeekPlanEntry | null> {
 /** Returns the entries from `from` to `to`, both included, ordered by date and position. */
 export function listEntries(from: string, to: string): Promise<WeekPlanEntry[]> {
   return readEntries(sql, sql`e.date BETWEEN ${from} AND ${to}`);
+}
+
+/** Returns the dates of the oldest and the newest entry. */
+export async function entryBounds(): Promise<WeekPlanBounds> {
+  const [row] = await sql<WeekPlanBounds[]>`
+    SELECT min(date)::text AS first, max(date)::text AS last FROM week_plan_entries
+  `;
+  return row;
 }
 
 /** The most changes that one request returns. */
