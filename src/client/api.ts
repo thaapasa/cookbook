@@ -16,6 +16,7 @@ import {
   addDays,
   type AddEntryInput,
   type UpdateEntryInput,
+  type WeekPlanBounds,
   type WeekPlanChange,
   type WeekPlanEntry,
 } from '../shared/week-plan.ts';
@@ -164,15 +165,26 @@ export function deletePhoto(recipeId: string): Promise<Versioned> {
 }
 
 /** Polls the week plan, so that changes by other users show without a reload. */
-const weekPlanPollMs = 20_000;
+export const weekPlanPollMs = 20_000;
 
 export const weekPlanQuery = (start: string) =>
   queryOptions({
     queryKey: ['week-plan', start],
-    queryFn: () =>
-      request<WeekPlanEntry[]>(`/api/app/week-plan?from=${start}&to=${addDays(start, 6)}`),
+    queryFn: () => fetchWeekPlan(start, addDays(start, 6)),
     refetchInterval: weekPlanPollMs,
   });
+
+/** Reads the entries from `from` to `to`, both included. */
+export function fetchWeekPlan(from: string, to: string): Promise<WeekPlanEntry[]> {
+  return request<WeekPlanEntry[]>(`/api/app/week-plan?from=${from}&to=${to}`);
+}
+
+/** The dates of the oldest and the newest entry. A change to any week can move them. */
+export const weekPlanBoundsQuery = queryOptions({
+  queryKey: ['week-plan', 'bounds'],
+  queryFn: () => request<WeekPlanBounds>('/api/app/week-plan/bounds'),
+  refetchInterval: weekPlanPollMs,
+});
 
 /** The change history of a week. Its key is under the week's, so refreshing the week refreshes it too. */
 export const weekPlanChangesQuery = (start: string) =>

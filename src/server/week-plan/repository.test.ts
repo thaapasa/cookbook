@@ -4,7 +4,14 @@ import { AddEntryInput, UpdateEntryInput } from '../../shared/week-plan.ts';
 import { sql } from '../db.ts';
 import { type Author, deleteRecipe } from '../recipes/repository.ts';
 import { addRecipe, createUser, resetDatabase } from '../test/db.ts';
-import { addEntry, listChanges, listEntries, removeEntry, updateEntry } from './repository.ts';
+import {
+  addEntry,
+  entryBounds,
+  listChanges,
+  listEntries,
+  removeEntry,
+  updateEntry,
+} from './repository.ts';
 
 const missingId = '00000000-0000-7000-8000-000000000000';
 
@@ -269,5 +276,15 @@ describe('deleting a recipe', () => {
     expect(await listEntries('2026-10-17', '2026-10-17')).toMatchObject([
       { text: 'Lohta', recipe: null },
     ]);
+  });
+});
+
+describe('entryBounds', () => {
+  it('returns the dates of the oldest and the newest entry', async () => {
+    expect(await entryBounds()).toEqual({ first: null, last: null });
+    await add('2026-10-20', 'Lohta');
+    await add('2025-03-01', 'Keittoa');
+    await add('2027-01-02', 'Pizzaa');
+    expect(await entryBounds()).toEqual({ first: '2025-03-01', last: '2027-01-02' });
   });
 });

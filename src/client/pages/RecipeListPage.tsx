@@ -14,7 +14,7 @@ import { useDragSource } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
 import { headerSearchMedia, useMediaQuery } from '../media.ts';
 import { usePanelState } from '../week/panel-state.ts';
-import { recipeDragType, WeekPanel } from '../week/WeekPanel.tsx';
+import { type PanelDropSource, WeekPanel } from '../week/WeekPanel.tsx';
 
 const route = getRouteApi('/_main/');
 
@@ -33,7 +33,15 @@ export function RecipeListPage() {
   const showPanel = !!user && headerSearch;
   const panel = usePanelState();
   const panelOpen = showPanel && panel.open;
-  const findRecipe = (id: string) => list.data?.recipes.find((r) => r.id === id);
+  const dropSource: PanelDropSource = {
+    type: recipeDragType,
+    toEntry: (id) => {
+      const recipe = list.data?.recipes.find((r) => r.id === id);
+      return recipe && { text: recipe.title, recipeId: recipe.id };
+    },
+    hint: t('weekPanel.hint'),
+    touchHint: t('weekPanel.touchHint'),
+  };
 
   const setSearch = (next: { q?: string; tags?: string[] }) =>
     void navigate({
@@ -118,7 +126,7 @@ export function RecipeListPage() {
         )}
         <BackToTop besidePanel={panelOpen} />
       </main>
-      {showPanel && <WeekPanel panel={panel} findRecipe={findRecipe} />}
+      {showPanel && <WeekPanel panel={panel} source={dropSource} />}
     </div>
   );
 }
@@ -132,6 +140,8 @@ const photoSizes = [
   '(min-width: 556px) calc((100vw - 56px) / 2 - 20px)',
   'calc(100vw - 52px)',
 ].join(', ');
+
+const recipeDragType = 'application/x-cookbook-recipe';
 
 /** While the week panel is open, a `draggable` card can be dragged onto a day of the panel. */
 function RecipeCard({ recipe, draggable }: { recipe: RecipeSummary; draggable: boolean }) {

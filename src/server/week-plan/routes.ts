@@ -4,7 +4,14 @@ import { z } from 'zod';
 
 import { AddEntryInput, UpdateEntryInput, WeekPlanQuery } from '../../shared/week-plan.ts';
 import { type AuthEnv, requireUser } from '../auth/routes.ts';
-import { addEntry, listChanges, listEntries, removeEntry, updateEntry } from './repository.ts';
+import {
+  addEntry,
+  entryBounds,
+  listChanges,
+  listEntries,
+  removeEntry,
+  updateEntry,
+} from './repository.ts';
 
 const IdParam = z.object({ id: z.uuid() });
 
@@ -16,6 +23,7 @@ export const weekPlanRoutes = new Hono<AuthEnv>()
     const { from, to } = c.req.valid('query');
     return c.json(await listEntries(from, to));
   })
+  .get('/bounds', async (c) => c.json(await entryBounds()))
   .get('/changes', zValidator('query', WeekPlanQuery), async (c) => {
     const { from, to } = c.req.valid('query');
     return c.json(await listChanges(from, to));

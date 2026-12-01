@@ -29,6 +29,7 @@ describe('authorization', () => {
     const requests = [
       request(week),
       request(changes),
+      request('/api/app/week-plan/bounds'),
       request('/api/app/week-plan/entries', {
         method: 'POST',
         json: { date: '2026-10-17', text: 'X' },
@@ -128,6 +129,8 @@ describe('entries', () => {
     });
     expect(del.status).toBe(204);
     expect(await (await request(week, { cookie })).json()).toMatchObject([{ id: lohi.id }]);
+    const bounds = await request('/api/app/week-plan/bounds', { cookie });
+    expect(await bounds.json()).toEqual({ first: '2026-10-18', last: '2026-10-18' });
   });
 });
 

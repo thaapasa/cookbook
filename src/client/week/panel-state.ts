@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { addDays, IsoDate, weekStart } from '../../shared/week-plan.ts';
 import { currentWeekStart } from './dates.ts';
 
-/** Whether the week panel of the recipe list is open, and the start of the week it shows. */
+/** Whether the week panel is open, and the start of the week it shows. */
 const PanelState = z.object({ open: z.boolean(), start: IsoDate });
 export type PanelState = z.infer<typeof PanelState>;
 
@@ -43,7 +43,7 @@ export function savePanelState(storage: Storage, state: PanelState, now = Date.n
 
 /**
  * The state of the week panel, kept in `localStorage` so that it stays when the
- * user opens a recipe and comes back. `touch` marks the panel as used, so that
+ * user opens a recipe and comes back. The pages that show the panel share it. `touch` marks the panel as used, so that
  * edits keep the state alive too.
  */
 export function usePanelState() {

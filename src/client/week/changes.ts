@@ -11,6 +11,7 @@ import {
   addWeekPlanEntry,
   removeWeekPlanEntry,
   updateWeekPlanEntry,
+  weekPlanBoundsQuery,
   weekPlanQuery,
 } from '../api.ts';
 
@@ -88,6 +89,7 @@ export function useWeekPlanChanges(start: string) {
       // Refetch after the last running change, so the view does not jump back and forth.
       if (queryClient.isMutating({ mutationKey }) === 1) {
         void queryClient.invalidateQueries({ queryKey });
+        void queryClient.invalidateQueries({ queryKey: weekPlanBoundsQuery.queryKey });
       }
     },
   };
