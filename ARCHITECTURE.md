@@ -110,16 +110,17 @@ Rejected alternatives:
 
 ### Drag and drop uses pointer events
 
-The editor, the week edit view, and the week panel of the recipe list share one drag-and-drop
-implementation in `src/client/editor/sortable.tsx`. It follows the pointer events of a mouse, a
-finger, or a pen, moves a copy of the item under the pointer, and asks the drop target under the
-pointer to take the item.
+The editor, the week edit view, and the week panel share one drag-and-drop implementation in
+`src/client/editor/sortable.tsx`. It follows the pointer events of a mouse, a finger, or a pen,
+moves a copy of the item under the pointer, and asks the drop target under the pointer to take the
+item.
 
 A drag from a grip handle or from an entry in the week panel starts as soon as the pointer moves.
-Scrolling with a finger is off on those elements. The recipe cards fill the page, so a swipe over
-them must still scroll. On a touchscreen, a card drag starts only after the user touches and holds
-the card. A finger that moves before that scrolls the page as usual. While the panel is open,
-touching and holding a card drags it instead of opening the link menu of the browser.
+Scrolling with a finger is off on those elements. The recipe cards and the entries of the week
+stream fill the page, so a swipe over them must still scroll. On a touchscreen, their drag starts
+only after the user touches and holds them. A finger that moves before that scrolls the page as
+usual. While the panel is open, touching and holding a card drags it instead of opening the link
+menu of the browser.
 
 Rejected alternatives:
 
@@ -152,6 +153,26 @@ Rejected alternatives:
 - Opening the recipe list when the user types on another page. The user loses the page they were on.
 - Keeping the text of the header search in component state. The header stays mounted across pages,
   so the text would follow the user to the next page.
+
+### The week stream lays out the weeks from right to left
+
+The week stream shows the newest week on the right and adds older weeks on the left as the user
+scrolls. The strip of weeks uses `flex-direction: row-reverse`, with the newest week first. The
+browser then counts the scroll position from the right edge, so the weeks added on the left don't
+move the weeks in view, and the code never sets the scroll position while the user scrolls.
+
+Each request of the stream reads many weeks, and it also fills the cache of each week that it read.
+The week columns read only those caches, the same caches as the week panel and the week view. A
+change in the panel then shows in the stream at once, and a hundred weeks don't make a hundred
+requests. The current and the future weeks are polled. The past weeks change rarely, so they aren't.
+
+Rejected alternatives:
+
+- Weeks in date order, with the scroll position moved by the width of the added weeks. Setting the
+  scroll position stops the momentum of a swipe in Safari on an iPad, so loading would interrupt the
+  scrolling.
+- A virtualized list. A year of weeks is a few hundred elements, which the browser handles without
+  one.
 
 ### The illustration flag belongs to the photo
 

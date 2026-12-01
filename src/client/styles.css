@@ -24,6 +24,8 @@
   /* Today in the week plan. */
   --color-today-line: #e3a595;
   --color-today-ink: #9e3820;
+  --color-future-ink: #2f5e8c;
+  --color-future-line: #b8c4d3;
   --color-accent: #c4472b;
   --color-accent-strong: #b23f25;
   --color-danger: #b23f25;
@@ -84,6 +86,8 @@
     --color-danger-soft: #3a2420;
     --color-today-line: #7a3a2b;
     --color-today-ink: #f08a70;
+    --color-future-ink: #8fb4dc;
+    --color-future-line: #3b4e63;
     --color-accent: #e0593b;
     --color-accent-strong: #f08a70;
     --color-danger: #c4472b;

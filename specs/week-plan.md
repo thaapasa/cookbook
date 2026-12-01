@@ -13,7 +13,7 @@ into weeks changes.
 - [x] All users share one plan.
 - [x] The week view is a tab next to the recipe list. The tab is hidden from users who aren't logged
       in.
-- [ ] The week tab has two views: the week view and the [week stream](#week-stream). A switch at the
+- [x] The week tab has two views: the week view and the [week stream](#week-stream). A switch at the
       start of the controls row moves between them. The week tab always opens the week view.
 
 ## Entries
@@ -35,7 +35,7 @@ into weeks changes.
 - [x] On every day and in every week, each entry that links to a recipe has a button that opens the
       cooking view.
 - [x] If another user changes the week, the view shows the change without a reload.
-- [ ] The view has no page title. The controls are on one row at the top of the page: first the
+- [x] The view has no page title. The controls are on one row at the top of the page: first the
       switch between the views, then the week browser, then the button that opens the edit view.
 
 ## Editing
@@ -76,7 +76,7 @@ days. The [recipe list](recipe-list.md#week-panel) and the [week stream](#week-s
 - [x] A link in the panel opens the edit view of the week.
 - [x] The browser remembers whether the panel is open and which week it shows. After a day without
       use, the panel starts closed and on next week again.
-- [ ] The recipe list and the week stream share the remembered panel state, so the panel looks the
+- [x] The recipe list and the week stream share the remembered panel state, so the panel looks the
       same on both pages.
 
 ## Week stream
@@ -87,49 +87,49 @@ household has eaten before. The user scrolls the weeks sideways and drags meals 
 
 ### Layout
 
-- [ ] The week stream has its own URL.
-- [ ] Phones don't show the week stream or the switch to it.
-- [ ] Each week is a column with the dates of the week and a label that tells how far the week is
+- [x] The week stream has its own URL.
+- [x] Phones don't show the week stream or the switch to it.
+- [x] Each week is a column with the dates of the week and a label that tells how far the week is
       from now, such as two weeks ago, this week, or next week.
-- [ ] The weeks are in date order, with the oldest on the left. The user scrolls them sideways.
-- [ ] The view opens with the current week at the right edge of the page. If all the weeks fit on
+- [x] The weeks are in date order, with the oldest on the left. The user scrolls them sideways.
+- [x] The view opens with the current week at the right edge of the page. If all the weeks fit on
       the page, they all show.
-- [ ] The controls are on one row at the top of the page: first the switch between the views, then
+- [x] The controls are on one row at the top of the page: first the switch between the views, then
       the other controls aligned to the right. The view has no page title and no arrow buttons.
-- [ ] The page scrolls down as far as the tallest week needs. The sideways scroll bar is at the
+- [x] The page scrolls down as far as the tallest week needs. The sideways scroll bar is at the
       bottom of the weeks.
-- [ ] A switch shows the entries grouped by day. Each group shows its day and date. When the switch
+- [x] A switch shows the entries grouped by day. Each group shows its day and date. When the switch
       is off, each week shows its entries as one list. The switch is on when the page opens, and the
       browser doesn't remember it.
 
 ### Weeks
 
-- [ ] A past week hides its days with no entries. A week with no entries shows that it is empty.
-- [ ] The current week and the future weeks show all seven days. A day with no entries shows that it
+- [x] A past week hides its days with no entries. A week with no entries shows that it is empty.
+- [x] The current week and the future weeks show all seven days. A day with no entries shows that it
       isn't planned yet.
-- [ ] The stream shows the current week and next week, also when they're empty. After next week, it
+- [x] The stream shows the current week and next week, also when they're empty. After next week, it
       shows the weeks up to the last week that has entries, with any empty weeks in between. A card
       after the last week says that there are no plans further ahead.
-- [ ] The stream starts from the oldest week that has entries. A card before it says that there are
+- [x] The stream starts from the oldest week that has entries. A card before it says that there are
       no earlier plans.
-- [ ] An entry that links to a recipe shows its photo and links to the recipe page. The week stream
+- [x] An entry that links to a recipe shows its photo and links to the recipe page. The week stream
       has no button for the cooking view, and it doesn't show the notes.
-- [ ] The dates of a week link to the week view of that week.
-- [ ] If another user changes the current week or a future week, the stream shows the change without
+- [x] The dates of a week link to the week view of that week.
+- [x] If another user changes the current week or a future week, the stream shows the change without
       a reload.
 
 ### Loading
 
-- [ ] The stream loads the weeks 10 at a time.
-- [ ] Older weeks load on their own as the user scrolls left, with no button to click. The stream
+- [x] The stream loads the weeks 10 at a time.
+- [x] Older weeks load on their own as the user scrolls left, with no button to click. The stream
       loads the next batch when the user has scrolled past the middle of the loaded weeks, so that
       the weeks are ready before the user reaches them.
-- [ ] When older weeks appear on the left, the weeks on the page stay where they are.
+- [x] When older weeks appear on the left, the weeks on the page stay where they are.
 
 ### Planning
 
-- [ ] User can drag any entry from the stream to a day in the week panel. The panel gets a new entry
+- [x] User can drag any entry from the stream to a day in the week panel. The panel gets a new entry
       with the same text and recipe link, without the note. The entry in the stream stays where it
       is.
-- [ ] User can drag entries without a recipe link too.
-- [ ] Changes made in the week panel show in the stream at once.
+- [x] User can drag entries without a recipe link too.
+- [x] Changes made in the week panel show in the stream at once.
