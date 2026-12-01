@@ -230,7 +230,13 @@ function WeekColumn(props: {
   const format = useFormatDay();
   // The stream's requests fill this cache, and the week panel changes it. The column never reads
   // the week by itself, so that a hundred weeks don't make a hundred requests.
-  const plan = useQuery({ ...weekPlanQuery(start), initialData: initial, enabled: false });
+  // The initial data counts as old, so that the next read of the stream replaces it.
+  const plan = useQuery({
+    ...weekPlanQuery(start),
+    initialData: initial,
+    initialDataUpdatedAt: 0,
+    enabled: false,
+  });
   const title = useWeekTitle(start);
   const end = addDays(start, 6);
   const thisYear = today().slice(0, 4);

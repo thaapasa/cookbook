@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 import { addDays, type WeekPlanEntry, weekStart } from '../../shared/week-plan.ts';
@@ -55,6 +55,8 @@ export function useWeekStream() {
     queryFn: () => readWeeks(current, addDays(lastWeek, 6)),
     enabled: hasBounds,
     refetchInterval: weekPlanPollMs,
+    // A week added further ahead changes the key. Until the new range arrives, the old one stays.
+    placeholderData: keepPreviousData,
   });
 
   const past = useInfiniteQuery({
@@ -91,7 +93,8 @@ export function useWeekStream() {
 
   const { hasNextPage, isFetching, fetchNextPage } = past;
   const loadOlder = useCallback(() => {
-    if (hasNextPage && !isFetching) void fetchNextPage();
+    // Two checks can ask in the same render, and the second must not cancel the first.
+    if (hasNextPage && !isFetching) void fetchNextPage({ cancelRefetch: false });
   }, [hasNextPage, isFetching, fetchNextPage]);
 
   return {
