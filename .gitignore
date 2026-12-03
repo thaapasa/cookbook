@@ -26,6 +26,7 @@ data/
 
 # Local Claude settings
 CLAUDE.local.md
+.claude/*.local.json
 
 # Local airlock settings
 airlock.local.toml
