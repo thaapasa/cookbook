@@ -23,8 +23,8 @@ describe('password hashing', () => {
 });
 
 describe('generatePassword', () => {
-  it('returns 20 letters and digits', () => {
-    expect(generatePassword()).toMatch(/^[A-Za-z0-9]{20}$/);
+  it('returns four hyphenated groups of 5 letters and digits', () => {
+    expect(generatePassword()).toMatch(/^[A-Za-z0-9]{5}(-[A-Za-z0-9]{5}){3}$/);
   });
 
   it('returns a different password each time', () => {

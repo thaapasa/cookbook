@@ -19,9 +19,9 @@ in.
 ## Password
 
 - [x] The page shows when the password was last reset.
-- [x] User can reset their password. The server generates a random password of 20 letters and digits
-      and saves it. The page then shows it once, with a button that copies it. The user can't choose
-      the password.
+- [x] User can reset their password. The server generates a random password of 20 letters and
+      digits, with a hyphen between each group of 5, and saves it. The page then shows it once, with
+      a button that copies it. The user can't choose the password.
 - [x] Resetting the password ends the user's other sessions. The current session stays.
 
 ## Tokens
@@ -33,6 +33,11 @@ in.
       characters.
 - [x] User can generate each token. The server generates the token and saves it, which replaces the
       old one. The page then shows it once, with a button that copies it.
+
+## Copying
+
+- [x] User can copy a new password or token any number of times. The copy button briefly shows that
+      the copy succeeded and then returns to its original state.
 
 ## Confirmation
 

@@ -51,12 +51,21 @@ const passwordChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234
 // 20 characters from 62 give about 119 bits. Letters and digits are easy to
 // type on an iPad if the password manager cannot fill the password in.
 const passwordLength = 20;
+const passwordGroupLength = 5;
 
-/** Returns a random password for the user to save in a password manager. */
+/**
+ * Returns a random password for the user to save in a password manager. Hyphens
+ * split it into groups, which makes it easier to type by hand.
+ */
 export function generatePassword(): string {
   // randomInt has no modulo bias.
-  return Array.from(
+  const chars = Array.from(
     { length: passwordLength },
     () => passwordChars[randomInt(passwordChars.length)],
-  ).join('');
+  );
+  const groups: string[] = [];
+  for (let i = 0; i < passwordLength; i += passwordGroupLength) {
+    groups.push(chars.slice(i, i + passwordGroupLength).join(''));
+  }
+  return groups.join('-');
 }

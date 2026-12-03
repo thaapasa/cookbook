@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   Button,
   Dialog,
@@ -305,10 +305,13 @@ const secretFieldClass = fieldClass
   .replace('bg-card', 'bg-paper')
   .replace('text-base', 'font-mono text-[17px] tracking-[0.02em]');
 
+const copiedFlashMs = 1500;
+
 /** A read-only field with a copy button. */
 function SecretField({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const resetTimer = useRef<number>(undefined);
   // The clipboard API only works on HTTPS and localhost. Elsewhere the user
   // selects the text.
   const canCopy = !!navigator.clipboard;
@@ -317,7 +320,11 @@ function SecretField({ label, value }: { label: string; value: string }) {
   const copy = async () => {
     await navigator.clipboard.writeText(value);
     setCopied(true);
+    window.clearTimeout(resetTimer.current);
+    resetTimer.current = window.setTimeout(() => setCopied(false), copiedFlashMs);
   };
+
+  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   return (
     <div className="flex items-center gap-2">

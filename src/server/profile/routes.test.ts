@@ -93,7 +93,7 @@ describe('profile', () => {
     const { password } = await postJson<{ password: string }>('/password', {
       currentPassword: 'secret',
     });
-    expect(password).toMatch(/^[A-Za-z0-9]{20}$/);
+    expect(password).toMatch(/^[A-Za-z0-9]{5}(-[A-Za-z0-9]{5}){3}$/);
 
     await login('cook', password);
     await expect(login('cook', 'secret')).rejects.toThrow('401');
