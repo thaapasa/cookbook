@@ -20,6 +20,21 @@ The rest of the documentation:
 - [`specs/`](specs/README.md): the requirements for each area of the app.
 - [`HOSTING.md`](HOSTING.md): the server that runs the production app.
 
+## How it looks
+
+The recipe list shows the recipes as photo cards. You can search by name or ingredient and filter by
+tag. The tab at the right edge opens the week plan, where you can drag recipes onto the days.
+
+![The recipe list](docs/screenshots/recipe-list.jpg)
+
+The recipe page shows the ingredients beside the steps. The cooking view, which opens from the
+recipe page, shows the same recipe in large type for following it in the kitchen.
+
+![The recipe page](docs/screenshots/recipe.jpg)
+
+The screenshots come from the UI design in [`design/Cookbook/`](design/Cookbook/README.md). The
+recipes in them are sample data.
+
 ## Development
 
 The dev ports follow the shared local port scheme, where cookbook is app `03`:
