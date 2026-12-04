@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query';
+import { type QueryClient, queryOptions } from '@tanstack/react-query';
 
 import type { LoginRequest, User } from '../shared/auth.ts';
 import type { Profile, TokenKind, UpdateProfileRequest } from '../shared/profile.ts';
@@ -72,6 +72,13 @@ export const meQuery = queryOptions({
   queryKey: ['me'],
   queryFn: () => request<{ user: User | null }>('/api/app/auth/me'),
 });
+
+/** Sets the logged-in user. The recipes show the untested mark only to logged-in users. */
+export function setUser(queryClient: QueryClient, user: User | null): void {
+  queryClient.setQueryData(meQuery.queryKey, { user });
+  void queryClient.invalidateQueries({ queryKey: ['recipes'] });
+  void queryClient.invalidateQueries({ queryKey: ['recipe'] });
+}
 
 /** The response of a change to a recipe: the new version of the recipe. */
 type Versioned = { version: number };

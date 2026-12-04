@@ -1,10 +1,34 @@
 import type { KeyboardEvent, ReactNode } from 'react';
-import { FieldError, Input, Label, TextArea, TextField } from 'react-aria-components';
+import { Checkbox, FieldError, Input, Label, TextArea, TextField } from 'react-aria-components';
 import { Controller, type FieldPath, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { errorClass, fieldClass, labelClass, optionalClass } from '../components/fieldStyles.ts';
 import type { EditorValues } from './form.ts';
+
+/** A checkbox with a bold label and a hint below it. */
+export function CheckboxField(props: {
+  label: string;
+  hint: string;
+  isSelected: boolean;
+  onChange: (isSelected: boolean) => void;
+}) {
+  return (
+    <Checkbox
+      isSelected={props.isSelected}
+      onChange={props.onChange}
+      className="group flex cursor-pointer items-start gap-3 py-1"
+    >
+      <span className="mt-0.5 grid size-5.5 shrink-0 place-items-center rounded-md border-2 border-field bg-card group-data-focus-visible:outline-2 group-data-focus-visible:outline-offset-2 group-data-focus-visible:outline-accent group-data-selected:border-accent group-data-selected:bg-accent">
+        <span className="hidden h-2.75 w-1.5 -translate-y-px rotate-45 border-r-2 border-b-2 border-on-ink group-data-selected:block" />
+      </span>
+      <span className="flex flex-col">
+        <span className="text-[15px] font-semibold text-ink">{props.label}</span>
+        <span className="text-sm text-muted">{props.hint}</span>
+      </span>
+    </Checkbox>
+  );
+}
 
 /** A text field bound to the editor form, with a label and the validation error. */
 export function FormTextField(props: {

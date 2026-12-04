@@ -171,7 +171,7 @@ export function createMcpServer(user: User): McpServer {
     {
       title: 'Update recipe',
       description:
-        'Replaces the full content of an existing recipe by id and records a revision. Fields that are left out or null are cleared, so read the recipe with get_recipe first and send back all of its content with the changes. Does not change the photo or the notes: use set_recipe_photo and add_note for those.',
+        'Replaces the full content of an existing recipe by id and records a revision. Fields that are left out or null are cleared, so read the recipe with get_recipe first and send back all of its content with the changes. The untested mark is the exception: left out, it keeps its value. Does not change the photo or the notes: use set_recipe_photo and add_note for those.',
       inputSchema: z.object({
         id: z.uuid(),
         ...SaveRecipeRequest.shape,

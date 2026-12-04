@@ -21,6 +21,7 @@ import { BackLink, useBackState, useBackTarget, useGoBack } from '../back.tsx';
 import { errorClass, primaryButtonClass, secondaryButtonClass } from '../components/fieldStyles.ts';
 import { ChevronLeftIcon, PencilIcon, PotIcon, TrashIcon } from '../components/icons.tsx';
 import { RecipePhoto } from '../components/RecipePhoto.tsx';
+import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
 import { useFormatDate, useFormatMinutes } from '../format.ts';
 
 const route = getRouteApi('/_main/recipes/$recipeId');
@@ -146,13 +147,16 @@ function RecipeContent({ recipe }: { recipe: Recipe }) {
               )}
             </div>
           </div>
-          <RecipePhoto
-            recipeId={recipe.id}
-            photo={recipe.photo}
-            label={t('recipe.photo')}
-            iconSize={56}
-            className="order-first -mx-4 mb-1.5 sm:mx-0 sm:rounded-3xl md:order-none md:mb-0"
-          />
+          <div className="relative order-first -mx-4 mb-1.5 flex flex-col sm:mx-0 md:order-none md:mb-0">
+            <RecipePhoto
+              recipeId={recipe.id}
+              photo={recipe.photo}
+              label={t('recipe.photo')}
+              iconSize={56}
+              className="sm:rounded-3xl"
+            />
+            {recipe.untested && <UntestedRibbon size="page" className="sm:rounded-tr-3xl" />}
+          </div>
         </div>
       </section>
 

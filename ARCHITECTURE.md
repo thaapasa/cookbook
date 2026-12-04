@@ -12,8 +12,9 @@ Primary keys are UUIDv7 values from PostgreSQL `uuidv7()`.
   source. Only the title is required. Servings is free text, such as "4–6 annosta" or "1 pelti (24
   palaa)." The times are in minutes. The source is a URL or free text. A recipe has at most one
   photo and can have many tags. The photo can be marked as an illustration, which means it shows a
-  similar dish and not the recipe as made. The version is a number that goes up on every change to
-  the recipe, its photo, or its notes.
+  similar dish and not the recipe as made. A recipe can be marked as untested, which means that
+  nobody has made it yet. The version is a number that goes up on every change to the recipe, its
+  photo, or its notes.
 - **Ingredient**: amount, name, and note as free text, in a fixed order within the recipe. Only the
   name is required. The amount includes the unit and can be a range, such as "100–120 ml." The note
   holds extra details, such as a preferred brand. Ingredients can be grouped, for example "Dough"
@@ -186,6 +187,24 @@ Rejected alternatives:
 
 - A field of the recipe content, saved with `update_recipe`. Claude would have to send the flag back
   on every edit, and a revision restore could pair the flag with the wrong photo.
+
+### The untested mark is part of the recipe content
+
+The untested mark is a field of the recipe content, so the editor and `update_recipe` save it with
+the rest of the recipe, and each revision records it. Unlike the other fields, an update that leaves
+the mark out keeps the current value, so an MCP agent that doesn't know about the mark can't clear
+it by accident. The revision stores the value that the recipe ends up with.
+
+The recipe list and the recipe page show the mark only to logged-in users. The server sends the mark
+as false to users who aren't logged in, so the client needs no check of its own. Because the
+response depends on the user, logging in and out refetches the recipes.
+
+Rejected alternatives:
+
+- A missing mark counts as false, like the other fields. An MCP edit that leaves out the field would
+  clear the mark without anyone noticing.
+- A separate endpoint and MCP tool for the mark, like the illustration flag. The mark is about the
+  recipe, not the photo, and a separate tool adds a call to every import of an untested recipe.
 
 ### The editor saves only over the version it loaded
 

@@ -30,8 +30,8 @@ Run `npm test`. The goal is confidence that the app works, not full coverage.
 
 ## Design
 
-The UI design is a Brilliant project in `design/Cookbook/`. See `design/Cookbook/README.md` for
-its structure and for how it maps to the code. Code reviews skip `design/`.
+The UI design is a Brilliant project in `design/Cookbook/`. See `design/Cookbook/README.md` for its
+structure and for how it maps to the code. Code reviews skip `design/`.
 
 ## Specs
 

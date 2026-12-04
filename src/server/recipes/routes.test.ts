@@ -205,6 +205,7 @@ describe('recipes', () => {
       stepGroups: [{ name: null, steps: ['Leivo.'] }],
       notes: [],
       version: 1,
+      untested: false,
     });
   });
 
@@ -254,6 +255,17 @@ describe('recipes', () => {
       { name: 'keitto', count: 1 },
       { name: 'leivonnainen', count: 1 },
     ]);
+  });
+
+  it('shows the untested mark only to logged-in users', async () => {
+    const id = await createRecipe({ title: 'Pulla', untested: true });
+    const loggedIn = async (path: string): Promise<unknown> =>
+      (await request(path, { cookie })).json();
+
+    expect(await loggedIn(`/api/app/recipes/${id}`)).toMatchObject({ untested: true });
+    expect(await loggedIn('/api/app/recipes')).toMatchObject({ recipes: [{ untested: true }] });
+    expect(await getJson(`/api/app/recipes/${id}`)).toMatchObject({ untested: false });
+    expect(await getJson('/api/app/recipes')).toMatchObject({ recipes: [{ untested: false }] });
   });
 
   it('returns 404 for a missing recipe', async () => {

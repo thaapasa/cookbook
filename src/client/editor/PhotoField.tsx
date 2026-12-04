@@ -1,9 +1,10 @@
-import { Button, Checkbox, FileTrigger } from 'react-aria-components';
+import { Button, FileTrigger } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
 import { labelClass, secondaryButtonClass } from '../components/fieldStyles.ts';
 import { UploadIcon } from '../components/icons.tsx';
 import { RecipePhoto } from '../components/RecipePhoto.tsx';
+import { CheckboxField } from './fields.tsx';
 
 /** The photo of the recipe. The new file or the removal is saved with the recipe. */
 export function PhotoField(props: {
@@ -52,19 +53,12 @@ export function PhotoField(props: {
         )}
       </div>
       {url && (
-        <Checkbox
+        <CheckboxField
+          label={t('editor.illustration')}
+          hint={t('editor.illustrationHint')}
           isSelected={illustration}
           onChange={onIllustrationChange}
-          className="group flex cursor-pointer items-start gap-3 py-1"
-        >
-          <span className="mt-0.5 grid size-5.5 shrink-0 place-items-center rounded-md border-2 border-field bg-card group-data-focus-visible:outline-2 group-data-focus-visible:outline-offset-2 group-data-focus-visible:outline-accent group-data-selected:border-accent group-data-selected:bg-accent">
-            <span className="hidden h-2.75 w-1.5 -translate-y-px rotate-45 border-r-2 border-b-2 border-on-ink group-data-selected:block" />
-          </span>
-          <span className="flex flex-col">
-            <span className="text-[15px] font-semibold text-ink">{t('editor.illustration')}</span>
-            <span className="text-sm text-muted">{t('editor.illustrationHint')}</span>
-          </span>
-        </Checkbox>
+        />
       )}
     </div>
   );

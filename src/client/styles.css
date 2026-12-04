@@ -34,6 +34,9 @@
   --color-scrim: rgba(24, 32, 27, 0.4);
   --color-shadow: rgba(24, 32, 27, 0.12);
   --color-plate: rgba(24, 32, 27, 0.35);
+  /* The ribbon of a recipe that nobody has made yet, the same in both themes. */
+  --color-untested: #f4cda8;
+  --color-on-untested: #18201b;
 
   /* The cooking view. */
   --color-cook-bg: #f5f6f2;

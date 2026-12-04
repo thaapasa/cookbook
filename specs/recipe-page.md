@@ -18,3 +18,5 @@ Shows a single recipe.
 - [x] Step groups are shown under their names.
 - [x] The source is shown as a link when it's a URL, otherwise as text.
 - [x] The back link names the page it returns to, such as the recipe list or the week plan.
+- [x] When a logged-in user views a recipe that is marked as not yet tried, the photo shows the same
+      ribbon as the card in the [recipe list](recipe-list.md).

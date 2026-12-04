@@ -10,6 +10,7 @@ import { useBackState } from '../back.tsx';
 import { ChevronUpIcon, ClockIcon } from '../components/icons.tsx';
 import { RecipePhoto } from '../components/RecipePhoto.tsx';
 import { RecipeSearchField } from '../components/RecipeSearchField.tsx';
+import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
 import { useDragSource } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
 import { headerSearchMedia, useMediaQuery } from '../media.ts';
@@ -161,7 +162,7 @@ function RecipeCard({ recipe, draggable }: { recipe: RecipeSummary; draggable: b
       params={{ recipeId: recipe.id }}
       state={backState}
       {...drag}
-      className={`flex w-full flex-col gap-3 rounded-[18px] border border-line-soft bg-card p-2.5 pb-4 text-ink no-underline transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_var(--color-shadow)] ${
+      className={`relative flex w-full flex-col gap-3 rounded-[18px] border border-line-soft bg-card p-2.5 pb-4 text-ink no-underline transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_var(--color-shadow)] ${
         draggable ? 'cursor-grab select-none [-webkit-touch-callout:none]' : ''
       }`}
     >
@@ -186,6 +187,7 @@ function RecipeCard({ recipe, draggable }: { recipe: RecipeSummary; draggable: b
           <span>{recipe.tags.join(' · ')}</span>
         </div>
       </div>
+      {recipe.untested && <UntestedRibbon size="card" className="rounded-tr-[17px]" />}
     </Link>
   );
 }

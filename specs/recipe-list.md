@@ -24,6 +24,9 @@ The front page. Shows the recipes that match the current search and filters.
       list with the search.
 - [x] On a tablet, the header hides the text of the logo and of the new recipe button to give the
       search more room.
+- [x] For a logged-in user, the card of a recipe that is marked as not yet tried shows a ribbon with
+      the text `Ei vielä kokeiltu` across its top-right corner. The [editor](editor.md) and the
+      [MCP server](mcp.md) set the mark.
 
 ## Week panel
 
@@ -34,3 +37,8 @@ dragging recipes from the list. Next week is the main use case.
       to the recipe, its text is the recipe title, and it goes to the end of the day.
 - [x] User can add the same recipe to many days, many recipes to one day, and the same recipe to one
       day more than once.
+
+## Technical notes
+
+- To hide the not yet tried mark from users who aren't logged in, the server can send the mark as
+  false to them. The client then needs no check of its own.

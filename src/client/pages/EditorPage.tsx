@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate, useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, Form } from 'react-aria-components';
-import { FormProvider, useForm } from 'react-hook-form';
+import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import type { User } from '../../shared/auth.ts';
@@ -24,7 +24,7 @@ import {
 import { BackLink, useGoBack } from '../back.tsx';
 import { errorClass, primaryButtonClass, secondaryButtonClass } from '../components/fieldStyles.ts';
 import { CheckIcon, ChevronLeftIcon } from '../components/icons.tsx';
-import { FormTextField, Section } from '../editor/fields.tsx';
+import { CheckboxField, FormTextField, Section } from '../editor/fields.tsx';
 import {
   EditorForm,
   type EditorOutput,
@@ -273,6 +273,18 @@ function RecipeEditor({
                   label={t('editor.source')}
                   hint={t('editor.optional')}
                   placeholder={t('editor.sourcePlaceholder')}
+                />
+                <Controller
+                  control={form.control}
+                  name="untested"
+                  render={({ field }) => (
+                    <CheckboxField
+                      label={t('editor.untested')}
+                      hint={t('editor.untestedHint')}
+                      isSelected={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
                 />
               </div>
             </div>

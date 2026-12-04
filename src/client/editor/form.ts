@@ -56,6 +56,7 @@ export const EditorForm = z.object({
   ),
   stepGroups: z.array(z.object({ key: z.string(), name: z.string(), items: z.array(Step) })),
   notes: z.array(Note),
+  untested: z.boolean(),
   revisionNote: z.string(),
 });
 export type EditorValues = z.input<typeof EditorForm>;
@@ -104,6 +105,7 @@ export function toFormValues(recipe: Recipe | undefined): EditorValues {
       items: g.steps.length ? g.steps.map((text) => ({ key: newKey(), text })) : [newStep()],
     })),
     notes: (recipe?.notes ?? []).map((n) => ({ key: newKey(), ...n })),
+    untested: recipe?.untested ?? false,
     revisionNote: '',
   };
 }
@@ -134,6 +136,7 @@ export function toSaveRequest(values: EditorOutput): SaveRecipeRequest {
     tags: values.tags,
     ingredientGroups,
     stepGroups,
+    untested: values.untested,
   });
   return { recipe, revisionNote: OptionalText.parse(values.revisionNote) };
 }

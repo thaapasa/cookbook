@@ -21,3 +21,5 @@ Editing recipes in the browser.
       it is, and offers to load the recipe again, which discards the user's changes.
 - [x] Saving a new recipe opens the recipe page. Going back from there doesn't reopen the empty
       editor.
+- [x] User can mark a recipe as not yet tried, and remove the mark. A new recipe starts without the
+      mark.

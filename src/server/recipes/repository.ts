@@ -69,12 +69,14 @@ export async function listRecipes(opts: {
       totalMinutes: number | null;
       photoPath: string | null;
       photoIllustration: boolean;
+      untested: boolean;
       tags: string[];
       total: string;
     }[]
   >`
     SELECT
       r.id, r.title, r.active_minutes, r.total_minutes, r.photo_path, r.photo_illustration,
+      r.untested,
       coalesce(
         (SELECT array_agg(t.name ORDER BY t.name COLLATE "fi-FI-x-icu")
          FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id WHERE rt.recipe_id = r.id),
@@ -95,6 +97,7 @@ export async function listRecipes(opts: {
       totalMinutes: r.totalMinutes,
       photo: photoUrls(r.photoPath, r.photoIllustration),
       tags: r.tags,
+      untested: r.untested,
     })),
     total: Number(rows[0]?.total ?? 0),
     ...(opts.page && { page: opts.page, pageSize: recipePageSize }),
@@ -161,10 +164,11 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
       photoPath: string | null;
       photoIllustration: boolean;
       version: number;
+      untested: boolean;
     }[]
   >`
     SELECT id, title, description, servings, active_minutes, total_minutes, source, photo_path,
-      photo_illustration, version
+      photo_illustration, version, untested
     FROM recipes WHERE id = ${id}
   `;
   if (!recipe) return null;
@@ -279,25 +283,28 @@ export async function createRecipe(
   author: Author,
   revisionNote: string | null = null,
 ): Promise<{ id: string; version: number }> {
+  const untested = content.untested ?? false;
   return sql.begin(async (tx) => {
     const [created] = await tx<{ id: string; version: number }[]>`
-      INSERT INTO recipes (title, description, servings, active_minutes, total_minutes, source)
+      INSERT INTO recipes (
+        title, description, servings, active_minutes, total_minutes, source, untested
+      )
       VALUES (
         ${content.title}, ${content.description}, ${content.servings},
-        ${content.activeMinutes}, ${content.totalMinutes}, ${content.source}
+        ${content.activeMinutes}, ${content.totalMinutes}, ${content.source}, ${untested}
       )
       RETURNING id, version
     `;
     await insertContent(tx, created.id, content);
     await refreshSearch(tx, created.id);
-    await insertRevision(tx, created.id, content, author, revisionNote);
+    await insertRevision(tx, created.id, { ...content, untested }, author, revisionNote);
     return created;
   });
 }
 
 /**
  * Replaces the content of a recipe and adds a revision. Returns the new version.
- * With `expectedVersion`, returns `'conflict'` and changes nothing if the recipe has
+ * Without `untested`, the recipe keeps its current mark. With `expectedVersion`, returns `'conflict'` and changes nothing if the recipe has
  * another version.
  */
 export async function updateRecipe(
@@ -308,17 +315,18 @@ export async function updateRecipe(
   expectedVersion?: number,
 ): Promise<number | 'not-found' | 'conflict'> {
   return sql.begin(async (tx) => {
-    const [current] = await tx<{ version: number }[]>`
-      SELECT version FROM recipes WHERE id = ${id} FOR UPDATE
+    const [current] = await tx<{ version: number; untested: boolean }[]>`
+      SELECT version, untested FROM recipes WHERE id = ${id} FOR UPDATE
     `;
     if (!current) return 'not-found';
     if (expectedVersion !== undefined && current.version !== expectedVersion) return 'conflict';
+    const untested = content.untested ?? current.untested;
     const [{ version }] = await tx<{ version: number }[]>`
       UPDATE recipes SET
         title = ${content.title}, description = ${content.description},
         servings = ${content.servings}, active_minutes = ${content.activeMinutes},
-        total_minutes = ${content.totalMinutes}, source = ${content.source}, updated_at = now(),
-        version = version + 1
+        total_minutes = ${content.totalMinutes}, source = ${content.source},
+        untested = ${untested}, updated_at = now(), version = version + 1
       WHERE id = ${id}
       RETURNING version
     `;
@@ -327,7 +335,8 @@ export async function updateRecipe(
     await tx`DELETE FROM step_groups WHERE recipe_id = ${id}`;
     await insertContent(tx, id, content);
     await refreshSearch(tx, id);
-    await insertRevision(tx, id, content, author, revisionNote);
+    // The revision stores the mark that the recipe ends up with.
+    await insertRevision(tx, id, { ...content, untested }, author, revisionNote);
     return version;
   });
 }

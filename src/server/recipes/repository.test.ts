@@ -83,6 +83,7 @@ describe('createRecipe and getRecipe', () => {
       stepGroups: [{ name: null, steps: ['Sekoita pohja.', 'Lisää täyte.', 'Paista.'] }],
       notes: [],
       version: 1,
+      untested: false,
     });
   });
 
@@ -145,6 +146,24 @@ describe('updateRecipe', () => {
       { source: 'app', note: null, snapshot: { title: 'Pulla' } },
       { source: 'mcp', note: 'Kanelia lisää', snapshot: { title: 'Korvapuusti' } },
     ]);
+  });
+
+  it('sets and clears the untested mark, and keeps it when the input leaves it out', async () => {
+    const id = await addRecipe(author, { title: 'Pulla', untested: true });
+    expect(await getRecipe(id)).toMatchObject({ untested: true });
+    expect((await listRecipes({ tags: [] })).recipes).toMatchObject([{ untested: true }]);
+
+    await updateRecipe(id, RecipeInput.parse({ title: 'Korvapuusti' }), author);
+    expect(await getRecipe(id)).toMatchObject({ title: 'Korvapuusti', untested: true });
+
+    await updateRecipe(id, RecipeInput.parse({ title: 'Korvapuusti', untested: false }), author);
+    expect(await getRecipe(id)).toMatchObject({ untested: false });
+
+    // Each revision stores the mark that the recipe had after the save.
+    const snapshots = await sql<{ snapshot: { untested: boolean } }[]>`
+      SELECT snapshot FROM revisions WHERE recipe_id = ${id} ORDER BY id
+    `;
+    expect(snapshots.map((r) => r.snapshot.untested)).toEqual([true, true, false]);
   });
 
   it('returns not-found for a missing recipe', async () => {

@@ -68,6 +68,12 @@ export const RecipeInput = z.object({
     ),
   ingredientGroups: z.array(IngredientGroupInput).default([]),
   stepGroups: z.array(StepGroupInput).default([]),
+  untested: z
+    .boolean()
+    .optional()
+    .describe(
+      'True if nobody has made the recipe yet. The app marks such a recipe with a ribbon. A new recipe defaults to false. When editing, leave it out to keep the current value.',
+    ),
 });
 export type RecipeInput = z.input<typeof RecipeInput>;
 export type RecipeContent = z.output<typeof RecipeInput>;
@@ -152,6 +158,7 @@ export const Recipe = z.object({
   photo: Photo.nullable().describe('Null if there is no photo.'),
   notes: z.array(Note).describe('Newest first.'),
   version: RecipeVersion,
+  untested: z.boolean().describe('True if nobody has made the recipe yet.'),
 });
 export type Recipe = z.infer<typeof Recipe>;
 
@@ -162,6 +169,7 @@ export const RecipeSummary = Recipe.pick({
   totalMinutes: true,
   photo: true,
   tags: true,
+  untested: true,
 });
 export type RecipeSummary = z.infer<typeof RecipeSummary>;
 

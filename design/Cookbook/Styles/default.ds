@@ -425,3 +425,7 @@ font.letterSpacing.card-title: -0.01
 font.letterSpacing.secret: 0.02
 // The profile dialogs: shadow-[0_24px_60px] in the shadow color.
 shadow.modal: [ drop(y: 24, blur: 60, color: color.shadow) ]
+
+// The ribbon on a recipe that hasn't been tried yet.
+color.untested    { $default: #F4CDA8, dark: #F4CDA8 }
+color.on-untested { $default: #18201B, dark: #18201B }

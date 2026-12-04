@@ -31,10 +31,19 @@ const maxPhotoBytes = 25 * 1024 * 1024;
 
 const notFound = { error: 'Not found' } as const;
 
+/** Hides the untested mark from users who aren't logged in. */
+function forViewer<T extends { untested: boolean }>(
+  recipe: T,
+  user: AuthEnv['Variables']['user'],
+): T {
+  return user ? recipe : { ...recipe, untested: false };
+}
+
 export const recipeRoutes = new Hono<AuthEnv>()
   .get('/', zValidator('query', RecipeListQuery), async (c) => {
     const { q, tag, page } = c.req.valid('query');
-    return c.json(await listRecipes({ q, tags: tag, page }));
+    const list = await listRecipes({ q, tags: tag, page });
+    return c.json({ ...list, recipes: list.recipes.map((r) => forViewer(r, c.var.user)) });
   })
   .post('/', requireUser, zValidator('json', SaveRecipeRequest), async (c) => {
     const { recipe, revisionNote } = c.req.valid('json');
@@ -43,7 +52,7 @@ export const recipeRoutes = new Hono<AuthEnv>()
   })
   .get('/:id', zValidator('param', IdParam), async (c) => {
     const recipe = await getRecipe(c.req.valid('param').id);
-    return recipe ? c.json(recipe) : c.json(notFound, 404);
+    return recipe ? c.json(forViewer(recipe, c.var.user)) : c.json(notFound, 404);
   })
   .put(
     '/:id',

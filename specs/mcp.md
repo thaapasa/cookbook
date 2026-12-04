@@ -21,6 +21,10 @@ planned dishes.
 - [x] When Claude sets a photo, by upload or from a URL, it can mark the photo as an illustration.
 - [x] Claude can mark the existing photo of a recipe as an illustration or as a photo of the recipe,
       without uploading it again.
+- [x] Claude can mark a recipe as not yet tried, and remove the mark, when it creates or edits the
+      recipe.
+- [x] Claude can see whether a recipe is marked as not yet tried when it reads, searches, or lists
+      recipes.
 - [x] Claude can get the ingredients of several recipes in one call.
 - [x] Claude can list the existing ingredient names, to keep names consistent across recipes.
 - [x] Claude can list the existing tags with the number of recipes for each.
