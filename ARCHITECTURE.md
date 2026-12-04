@@ -257,5 +257,5 @@ The migrations are in `migrations`.
 ## Related documentation
 
 - [`specs/`](specs/README.md): what each area of the app must do.
-- [`design/brilliant/`](design/brilliant/README.md): the UI design, as a Brilliant project.
+- [`design/Cookbook/`](design/Cookbook/README.md): the UI design, as a Brilliant project.
 - [`HOSTING.md`](HOSTING.md): the server that runs the production app.

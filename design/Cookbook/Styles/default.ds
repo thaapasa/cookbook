@@ -90,7 +90,7 @@ spacing.overlap.2xl: -32
 font.family:         Figtree
 font.family.sans:    font.family
 font.family.serif:  "Noto Serif"
-font.family.mono:   "JetBrains Mono"
+font.family.mono: "Menlo"
 
 // font.size opts out of the tshirt default compact shift, shrinking
 // text by mode is a readability regression. Large-text still widens.
