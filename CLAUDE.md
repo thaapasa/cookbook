@@ -30,9 +30,8 @@ Run `npm test`. The goal is confidence that the app works, not full coverage.
 
 ## Design
 
-The UI design is in `design/boards/`, synced from the Claude Design canvas. See `design/CLAUDE.md`
-for the boards and the sync steps. Claude Design creates the contents of `design/`, so code reviews
-skip it.
+The UI design is a Brilliant project in `design/brilliant/`. See `design/brilliant/README.md` for
+its structure and for how it maps to the code. Code reviews skip `design/`.
 
 ## Specs
 

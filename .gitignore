@@ -27,11 +27,12 @@ data/
 # Local Claude settings
 CLAUDE.local.md
 .claude/*.local.json
+.mcp.json
 
 # Local airlock settings
 airlock.local.toml
 
-# Design canvas images (no rights to publish)
+# Design images, such as the Brilliant thumbnails
 design/**/*.png
 design/**/*.jpg
 design/**/*.jpeg
