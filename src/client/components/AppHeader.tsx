@@ -12,7 +12,7 @@ import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-compone
 import { useTranslation } from 'react-i18next';
 
 import type { User } from '../../shared/auth.ts';
-import { logout, meQuery, recipeListQuery, setUser } from '../api.ts';
+import { logout, meQuery, onLoginChange, recipeListQuery } from '../api.ts';
 import { useBackState } from '../back.tsx';
 import { headerSearchMedia, useMediaQuery } from '../media.ts';
 import { setThemeMode, type ThemeMode, themeModes, useThemeMode } from '../theme.ts';
@@ -207,7 +207,7 @@ function UserMenu({ user, isProfile }: { user: User; isProfile: boolean }) {
   const navigate = useNavigate();
   const signOut = useMutation({
     mutationFn: logout,
-    onSuccess: () => setUser(queryClient, null),
+    onSuccess: () => onLoginChange(queryClient, null),
   });
 
   return (

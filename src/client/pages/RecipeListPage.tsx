@@ -187,6 +187,7 @@ function RecipeCard({ recipe, draggable }: { recipe: RecipeSummary; draggable: b
           <span>{recipe.tags.join(' · ')}</span>
         </div>
       </div>
+      {/* The corner is the card's rounded-[18px] minus its 1 px border. */}
       {recipe.untested && <UntestedRibbon size="card" className="rounded-tr-[17px]" />}
     </Link>
   );

@@ -16,7 +16,8 @@ the regular weight.
 - `Components/`: the master components. Each canvas matches a folder in `src/client`:
   - `icons` holds the icons in `src/client/components/icons.tsx`.
   - `components`, `editor` and `week` hold the components in the folders of the same name.
-    `components` also holds `BackLink` from `src/client/back.tsx`.
+    `components` also holds `BackLink` from `src/client/back.tsx`. The exception is
+    `UntestedRibbon`, whose master is drawn inside `RecipeCard` in `pages.bl`.
   - `pages` holds the components that a page file in `src/client/pages` defines for itself.
   - `Primitives` holds the buttons, chips and other parts that have no React component. The app
     repeats their Tailwind classes instead.
@@ -25,6 +26,8 @@ the regular weight.
   the light version. A page with a phone layout has a second master, 390 wide, named
   `<Page> · phone`.
 - `Assets/photos/`: sample recipe photos, generated with an image model for the design.
+- `Explorations/`: design explorations, such as the alternatives for the untested mark. They are
+  not kept in sync with the code and aren't a source for it.
 
 ## Sample photos
 

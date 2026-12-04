@@ -192,12 +192,15 @@ Rejected alternatives:
 
 The untested mark is a field of the recipe content, so the editor and `update_recipe` save it with
 the rest of the recipe, and each revision records it. Unlike the other fields, an update that leaves
-the mark out keeps the current value, so an MCP agent that doesn't know about the mark can't clear
-it by accident. The revision stores the value that the recipe ends up with.
+the mark out or sends null keeps the current value, so an MCP agent that doesn't know about the mark
+can't clear it by accident. The revision stores the value that the recipe ends up with.
 
 The recipe list and the recipe page show the mark only to logged-in users. The server sends the mark
 as false to users who aren't logged in, so the client needs no check of its own. Because the
-response depends on the user, logging in and out refetches the recipes.
+response depends on the user, logging in and out refetches all cached recipes, also those that no
+page on screen shows. Until the new data arrives, a page shows its cached copy, so an editor opened
+right after a login can start from a copy with the wrong mark. To keep a save from clearing the
+mark, the editor sends it only for a new recipe or when the user changes the checkbox.
 
 Rejected alternatives:
 

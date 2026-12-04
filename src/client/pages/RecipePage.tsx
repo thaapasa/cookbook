@@ -155,6 +155,7 @@ function RecipeContent({ recipe }: { recipe: Recipe }) {
               iconSize={56}
               className="sm:rounded-3xl"
             />
+            {/* The corner matches the photo's radius. The photo has no border to subtract. */}
             {recipe.untested && <UntestedRibbon size="page" className="sm:rounded-tr-3xl" />}
           </div>
         </div>

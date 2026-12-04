@@ -70,9 +70,9 @@ export const RecipeInput = z.object({
   stepGroups: z.array(StepGroupInput).default([]),
   untested: z
     .boolean()
-    .optional()
+    .nullish()
     .describe(
-      'True if nobody has made the recipe yet. The app marks such a recipe with a ribbon. A new recipe defaults to false. When editing, leave it out to keep the current value.',
+      'True if nobody has made the recipe yet. The app marks such a recipe with a ribbon. A new recipe defaults to false. When editing, leave it out or send null to keep the current value.',
     ),
 });
 export type RecipeInput = z.input<typeof RecipeInput>;

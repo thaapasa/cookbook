@@ -304,8 +304,8 @@ export async function createRecipe(
 
 /**
  * Replaces the content of a recipe and adds a revision. Returns the new version.
- * Without `untested`, the recipe keeps its current mark. With `expectedVersion`, returns `'conflict'` and changes nothing if the recipe has
- * another version.
+ * Without `untested`, the recipe keeps its current mark. With `expectedVersion`, returns
+ * `'conflict'` and changes nothing if the recipe has another version.
  */
 export async function updateRecipe(
   id: string,

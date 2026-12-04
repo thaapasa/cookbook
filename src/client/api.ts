@@ -73,11 +73,17 @@ export const meQuery = queryOptions({
   queryFn: () => request<{ user: User | null }>('/api/app/auth/me'),
 });
 
-/** Sets the logged-in user. The recipes show the untested mark only to logged-in users. */
-export function setUser(queryClient: QueryClient, user: User | null): void {
+/**
+ * Updates the cache after a login or a logout. Every login and logout must go through it.
+ * The server shows the untested mark only to logged-in users, so the recipes cached before
+ * the change can have the wrong mark. All of them refetch, also those of pages that aren't
+ * on screen. The pages keep showing their cached data until the new data arrives, so going
+ * back to a page after a login keeps its scroll position.
+ */
+export function onLoginChange(queryClient: QueryClient, user: User | null): void {
   queryClient.setQueryData(meQuery.queryKey, { user });
-  void queryClient.invalidateQueries({ queryKey: ['recipes'] });
-  void queryClient.invalidateQueries({ queryKey: ['recipe'] });
+  void queryClient.invalidateQueries({ queryKey: ['recipes'], refetchType: 'all' });
+  void queryClient.invalidateQueries({ queryKey: ['recipe'], refetchType: 'all' });
 }
 
 /** The response of a change to a recipe: the new version of the recipe. */

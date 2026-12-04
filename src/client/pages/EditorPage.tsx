@@ -128,6 +128,9 @@ function RecipeEditor({
   const save = useMutation({
     mutationFn: async (values: EditorOutput) => {
       const request = toSaveRequest(values);
+      // Without a change, the server keeps the mark. A form that started from a stale copy
+      // of the recipe then can't clear the mark by accident.
+      if (recipe && values.untested === recipe.untested) delete request.recipe.untested;
       if (saved.current) {
         const { id, version } = saved.current;
         saved.current = { id, version: (await updateRecipe(id, { ...request, version })).version };

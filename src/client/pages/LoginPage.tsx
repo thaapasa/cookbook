@@ -4,7 +4,7 @@ import { type FormEvent, useState } from 'react';
 import { Button, Form, Input, Label, TextField } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
-import { ApiError, login, setUser } from '../api.ts';
+import { ApiError, login, onLoginChange } from '../api.ts';
 import { useGoBack } from '../back.tsx';
 import { errorClass, fieldClass, primaryButtonClass } from '../components/fieldStyles.ts';
 import { PasswordField } from '../components/PasswordField.tsx';
@@ -39,7 +39,7 @@ export function LoginPage() {
   const submit = useMutation({
     mutationFn: () => login({ username, password }),
     onSuccess: async (user) => {
-      setUser(queryClient, user);
+      onLoginChange(queryClient, user);
       await goBack({ href: redirect });
     },
   });

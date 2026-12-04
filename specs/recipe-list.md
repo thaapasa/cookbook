@@ -37,8 +37,3 @@ dragging recipes from the list. Next week is the main use case.
       to the recipe, its text is the recipe title, and it goes to the end of the day.
 - [x] User can add the same recipe to many days, many recipes to one day, and the same recipe to one
       day more than once.
-
-## Technical notes
-
-- To hide the not yet tried mark from users who aren't logged in, the server can send the mark as
-  false to them. The client then needs no check of its own.

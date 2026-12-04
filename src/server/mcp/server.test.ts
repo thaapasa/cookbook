@@ -199,7 +199,7 @@ describe('update_recipe', () => {
     ]);
   });
 
-  it('sets the untested mark and keeps it when an update leaves it out', async () => {
+  it('sets the untested mark and keeps it when an update leaves it out or sends null', async () => {
     const created = await callTool('create_recipe', { recipe: { title: 'Pulla', untested: true } });
     const { id } = created.structuredContent as { id: string };
     expect((await callTool('get_recipe', { id })).structuredContent).toMatchObject({
@@ -208,6 +208,8 @@ describe('update_recipe', () => {
 
     await callTool('update_recipe', { id, recipe: { title: 'Korvapuusti' } });
     expect(await getRecipe(id)).toMatchObject({ title: 'Korvapuusti', untested: true });
+    await callTool('update_recipe', { id, recipe: { title: 'Korvapuusti', untested: null } });
+    expect(await getRecipe(id)).toMatchObject({ untested: true });
 
     await callTool('update_recipe', { id, recipe: { title: 'Korvapuusti', untested: false } });
     expect(await getRecipe(id)).toMatchObject({ untested: false });
