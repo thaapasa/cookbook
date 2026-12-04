@@ -1,0 +1,427 @@
+ds:v1
+// This is the default system shipped with Brilliant, and a project's own design system starts here.
+// The default design system, carrying Brilliant's own visual identity.
+// Every token below is something your designs reference, so one edit
+// here ripples through the whole project.
+//
+// Comments like this reach the AI as it designs. Brief it the way you'd
+// brief a teammate: the intent behind a value, when to reach for it,
+// and what to avoid.
+//
+// DSL reference: https://brilliant.design/docs/design-system
+
+modes {
+  theme: [light, dark]
+}
+
+// The four colors of the Brilliant mark: a confident blue lead, with
+// magenta, orange, and yellow in support. They are vivid on purpose, so
+// spend them sparingly: one primary action, an accent, a moment of
+// focus. Color earns attention here, it does not fill space.
+// Brand seeds, for the color picker only. Build with the color.* roles below.
+primary: boldness(color(#C4472B, dark: #E0593B))
+secondary:  boldness(color(#FF3377))
+tertiary:   boldness(color(#FF9900))
+quaternary: boldness(color(#FFDD00))
+
+// Neutral is the workhorse. Black, white, and greys carry nearly every
+// surface, border, and label; hierarchy and depth come from neutral
+// steps, not from hue.
+neutral: boldness(color(#5A635D))
+
+// Tailwind's palettes, kept here as utility accents: chart series, data
+// viz, an illustration's exact hue. They are not part of Brilliant's
+// identity: they are for emphasis and data viz. Surfaces and text use the
+// color.* roles below.
+red:      boldness(color(oklch(63.7%, 0.237, 25.331)))
+orange:   boldness(color(oklch(70.5%, 0.213, 47.604)))
+amber:    boldness(color(oklch(76.9%, 0.188, 70.08)))
+yellow:   boldness(color(oklch(79.5%, 0.184, 86.047)))
+lime:     boldness(color(oklch(76.8%, 0.233, 130.85)))
+green:    boldness(color(oklch(72.3%, 0.219, 149.579)))
+emerald:  boldness(color(oklch(69.6%, 0.17,  162.48)))
+teal:     boldness(color(oklch(70.4%, 0.14,  182.503)))
+cyan:     boldness(color(oklch(71.5%, 0.143, 215.221)))
+sky:      boldness(color(oklch(68.5%, 0.169, 237.323)))
+blue:     boldness(color(oklch(62.3%, 0.214, 259.815)))
+indigo:   boldness(color(oklch(58.5%, 0.233, 277.117)))
+violet:   boldness(color(oklch(60.6%, 0.25,  292.717)))
+purple:   boldness(color(oklch(62.7%, 0.265, 303.9)))
+fuchsia:  boldness(color(oklch(66.7%, 0.295, 322.15)))
+pink:     boldness(color(oklch(65.6%, 0.241, 354.308)))
+rose:     boldness(color(oklch(64.5%, 0.246, 16.439)))
+slate:    boldness(color(oklch(55.4%, 0.046, 257.417)))
+gray:     boldness(color(oklch(55.1%, 0.027, 264.364)))
+zinc:     boldness(color(oklch(55.2%, 0.016, 285.938)))
+stone:    boldness(color(oklch(55.3%, 0.013, 58.071)))
+
+// Geometry. Keep spacing and sizing on these scales: consistent rhythm
+// is what makes a layout feel composed. Brilliant runs sharp and precise,
+// so heavy rounding and thick strokes are the exception, not the default.
+spacing:      tshirt(number([4, 8, 12, 16, 24, 32, 48, 64, 96, 128]),
+                     min: { none: 0 })
+radius:       tshirt(number([2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96]),
+                     min: { none: 0 }, max: { full: 9999 },
+                     transforms: none)
+stroke.width: boldness(number([0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4]),
+                       min: { none: 0 }, max: { thick: 8, thicker: 16, thickest: 48 })
+visibility:   boldness(number([0.05, 0.10, 0.20, 0.40, 0.50, 0.60, 0.80, 0.90, 0.95]),
+                       min: { invisible: 0 }, max: { opaque: 1 })
+
+// Negative spacing for overlap. Auto layout accepts negative gaps, so
+// these "pull children together" instead of pushing them apart. Reach
+// for them when you want avatars in a stack, a badge biting into a
+// card corner, or content breaking out of its container.
+spacing.overlap.xs:  -2
+spacing.overlap.sm:  -4
+spacing.overlap.md:  -8
+spacing.overlap.lg:  -16
+spacing.overlap.xl:  -24
+spacing.overlap.2xl: -32
+
+// Type pairs two voices. Manrope is the default: a clean, modern
+// workhorse for UI, labels, and body. The serif brings warmth and
+// maturity to editorial moments, headlines, and hero text. A serif
+// headline can anchor a page; a paragraph uses one of the two faces.
+// `$font.family.sans` is an alias of the default, for when you want to
+// name the sans out loud beside `$font.family.serif`: same face, one
+// home. Retint the type by editing `font.family` and both follow.
+// Type:
+font.family:         Figtree
+font.family.sans:    font.family
+font.family.serif:  "Noto Serif"
+font.family.mono:   "JetBrains Mono"
+
+// font.size opts out of the tshirt default compact shift, shrinking
+// text by mode is a readability regression. Large-text still widens.
+// The Tailwind text sizes: xs 12, sm 14, md (text-base) 16, lg 18, xl 20,
+// 2xl 24, 3xl 30, 4xl 36, 5xl 48. The app also uses 15 px for UI text and
+// 22 px for the logo and empty-state titles.
+font.size: tshirt(number([12, 14, 16, 18, 20, 24, 30, 36, 48]), transforms: none)
+font.weight:        boldness(number([100, 200, 300, 400, 500, 600, 700, 800, 900]))
+font.lineHeight:    looseness(number([1.0, 1.25, 1.375, 1.5, 1.625, 2.0]))
+font.letterSpacing: looseness(number([-0.05, -0.025, -0.0125, 0, 0.025, 0.1]))
+
+// Semantic roles. Build interfaces from these, not from raw palette
+// stops: they re-tint with the brand and flip correctly between light
+// and dark, so a surface stays a surface and text stays legible on its
+// own. Most of a screen lives in these neutrals; the brand roles are
+// the highlights.
+// Brilliant's built-in roles, pointed at the cookbook colors.
+color.surface:           color.paper
+color.surface.container: color.card
+color.surface.container.high: neutral.subtle
+color.on-surface:        color.ink
+
+// Interactive states for items sitting on `$color.surface`. Swap the role
+// in for the cursor's feedback: hover for "I see you", pressed for the
+// moment of click, selected for the current row in a nav/menu/list.
+// Disabled state uses `$color.text.disabled` on the muted label/icon
+// while the surface stays at rest, the same pattern apps actually use, no
+// extra background token needed. For items on a deeper container, step
+// one boldness role darker (e.g. `$neutral.subtle` for hover).
+color.surface.hover:          neutral.faint
+color.surface.pressed:        neutral.subtle
+color.surface.selected:       primary.hint
+color.on-surface.selected:    neutral.bold
+
+color.outline:           color.field
+color.outline.variant:   color.line
+
+color.text.primary:      color.ink
+color.text.secondary:    color.muted
+color.text.disabled:     color.disabled
+color.text.display:           primary.firm
+color.text.display.alt:       secondary.firm
+
+color.primary:           color.accent
+color.on-primary:        color.on-ink
+color.primary.container:      primary.hint
+
+color.secondary:              secondary.mid
+color.on-secondary:           neutral.50
+color.secondary.container:    secondary.hint
+
+color.tertiary:               tertiary.mid
+color.on-tertiary:            neutral.50
+color.tertiary.container:     tertiary.hint
+
+color.quaternary:             quaternary.mid
+color.on-quaternary:          neutral.900     // dark text: yellow is too bright to carry white
+color.quaternary.container:   quaternary.hint
+
+color.success:                green.mid
+color.on-success:             neutral.50
+color.success.container:      green.hint
+
+color.error:             color.danger
+color.on-error:               neutral.50
+color.error.container:        red.hint
+
+color.warning:                orange.mid
+color.on-warning:             neutral.900     // dark text: orange needs a dark foreground too
+color.warning.container:      orange.hint
+
+color.info:                   blue.mid
+color.on-info:                neutral.50
+color.info.container:         blue.hint
+
+// shadow and glow take absolute colors on purpose: a shadow stays dark
+// whether it falls on a light or dark surface. Shadows are painted with
+// $color.shadow. A brand or neutral role here flips in dark mode and
+// turns the shadow into a glowing halo.
+color.shadow { $default: #18201B1F, dark: #00000073 }
+color.glow:                   neutral.50
+
+// Composites bundle several atoms into one decision: a full heading
+// style, a layered shadow. typography.h1 and shadow.md are those composites,
+// set once instead of re-assembling size, weight, and blur each time.
+typography.display.lg: { fontSize: font.size.6xl, fontWeight: font.weight.bold, lineHeight: 1.1  }
+typography.display.md: { fontSize: 52,            fontWeight: font.weight.bold, lineHeight: 1.1  }
+typography.display.sm: { fontSize: 44,            fontWeight: font.weight.bold, lineHeight: 1.15 }
+
+typography.h1: { fontSize: font.size.3xl, fontWeight: font.weight.bold, lineHeight: 1.2  }
+typography.h2: { fontSize: 30,            fontWeight: font.weight.bold, lineHeight: 1.25 }
+typography.h3: { fontSize: font.size.xl,  fontWeight: font.weight.firm, lineHeight: 1.3  }
+typography.h4: { fontSize: font.size.lg,  fontWeight: font.weight.firm, lineHeight: 1.35 }
+
+typography.body.lg: { fontSize: 18,             fontWeight: font.weight.soft, lineHeight: font.lineHeight.normal }
+typography.body.md: { fontSize: font.size.md,   fontWeight: font.weight.soft, lineHeight: font.lineHeight.normal }
+typography.body.sm: { fontSize: font.size.sm,   fontWeight: font.weight.soft, lineHeight: font.lineHeight.normal }
+
+typography.button:  { fontSize: font.size.sm,   fontWeight: font.weight.firm, lineHeight: font.lineHeight.tight }
+typography.input:   { fontSize: font.size.md,   fontWeight: font.weight.soft, lineHeight: 1.4 }
+typography.label:   { fontSize: font.size.sm,   fontWeight: font.weight.mid,  lineHeight: 1.4 }
+typography.caption: { fontSize: font.size.xs,   fontWeight: font.weight.soft, lineHeight: 1.4 }
+typography.code:    { fontSize: font.size.sm,   fontWeight: font.weight.soft,
+                       lineHeight: font.lineHeight.normal, fontFamily: font.family.mono }
+
+typography.editorial.lg: { fontSize: font.size.6xl, fontWeight: font.weight.bold, lineHeight: 1.1,  fontFamily: font.family.serif }
+typography.editorial.md: { fontSize: 52,            fontWeight: font.weight.bold, lineHeight: 1.1,  fontFamily: font.family.serif }
+typography.editorial.sm: { fontSize: 44,            fontWeight: font.weight.bold, lineHeight: 1.15, fontFamily: font.family.serif }
+
+shadow.2xs: [ drop(y: 1, blur: 0, color: rgba(0, 0, 0, 0.05)) ]
+shadow.xs:  [ drop(y: 1, blur: 1, color: rgba(0, 0, 0, 0.05)) ]
+shadow.sm:  [ drop(y: 1, blur: 2, color: rgba(0, 0, 0, 0.05)) ]
+
+shadow.md: [
+  drop(y: 2, blur: 4, spread: -1, color: rgba(0, 0, 0, 0.06)),
+  drop(y: 4, blur: 6, spread: -1, color: rgba(0, 0, 0, 0.10)),
+]
+
+shadow.lg: [
+  drop(y: 4,  blur: 6,  spread: -2, color: rgba(0, 0, 0, 0.05)),
+  drop(y: 10, blur: 15, spread: -3, color: rgba(0, 0, 0, 0.10)),
+]
+
+shadow.xl: [
+  drop(y: 10, blur: 10, spread: -5, color: rgba(0, 0, 0, 0.04)),
+  drop(y: 20, blur: 25, spread: -5, color: rgba(0, 0, 0, 0.10)),
+]
+
+shadow.2xl:   [ drop(y: 25, blur: 50, spread: -12, color: rgba(0, 0, 0, 0.25)) ]
+shadow.inner: [ drop(y: 2,  blur: 4,                color: rgba(0, 0, 0, 0.06)) ]
+
+// In-app color-picker housekeeping: which palettes stay tucked away and
+// which pin to the top. No effect on what designs or the AI can use.
+hide: red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky,
+      blue, indigo, violet, purple, fuchsia, pink, rose,
+      slate, gray, zinc, stone, secondary, tertiary, quaternary
+pin:  color.paper, color.card, color.panel, color.chip,
+      color.ink, color.ink-soft, color.muted, color.faint,
+      color.line, color.line-soft, color.field, color.accent, color.accent-strong
+
+// Surfaces
+color.paper       { $default: #F5F6F2, dark: #121614 }
+color.card        { $default: #FFFFFF, dark: #1B211D }
+color.panel       { $default: #E9ECE4, dark: #1F2621 }
+color.chip        { $default: #E6E9E0, dark: #262D28 }
+color.field-soft  { $default: #FAFBF8, dark: #171C19 }
+color.danger-soft { $default: #FBE8DF, dark: #3A2420 }
+
+// Text
+color.ink       { $default: #18201B, dark: #ECEEE8 }
+color.ink-soft  { $default: #3D4640, dark: #C9D0CA }
+color.muted     { $default: #5A635D, dark: #A3ACA5 }
+color.faint     { $default: #6B746E, dark: #7F8982 }
+color.disabled  { $default: #A3AAA4, dark: #4A534D }
+// Text on an ink background.
+color.on-ink    { $default: #FFFFFF, dark: #121614 }
+
+// Lines
+color.line        { $default: #DDE0D8, dark: #2A322D }
+color.line-soft   { $default: #E4E7DF, dark: #262D28 }
+color.field       { $default: #CDD2C8, dark: #3A433D }
+color.dashed-line { $default: #A9B0A6, dark: #4A534D }
+
+// Accent and danger
+color.accent        { $default: #C4472B, dark: #E0593B }
+color.accent-strong { $default: #B23F25, dark: #F08A70 }
+color.danger        { $default: #B23F25, dark: #C4472B }
+
+// Today and the future in the week plan.
+color.today-line  { $default: #E3A595, dark: #7A3A2B }
+color.today-ink   { $default: #9E3820, dark: #F08A70 }
+color.future-ink  { $default: #2F5E8C, dark: #8FB4DC }
+color.future-line { $default: #B8C4D3, dark: #3B4E63 }
+
+// Overlays
+color.scrim  { $default: #18201B66, dark: #00000099 }
+
+color.plate  { $default: #18201B59, dark: #ECEEE84D }
+
+// The cooking view.
+color.cook-bg       { $default: #F5F6F2, dark: #131915 }
+color.cook-panel    { $default: #FFFFFF, dark: #1A211C }
+color.cook-raised   { $default: #E6E9E0, dark: #232B25 }
+color.cook-badge    { $default: #E6E9E0, dark: #2A332D }
+color.cook-line     { $default: #DDE0D8, dark: #2A332D }
+color.cook-check    { $default: #7E8781, dark: #6E7A71 }
+color.cook-done     { $default: #7E8781, dark: #7E8981 }
+color.cook-muted    { $default: #5A635D, dark: #A7B0A9 }
+color.cook-ink-soft { $default: #18201B, dark: #DDE2DC }
+color.cook-ink      { $default: #18201B, dark: #F1F2EC }
+color.cook-accent   { $default: #C4472B, dark: #E8674A }
+
+// Backgrounds for recipes without a photo.
+color.photo-1 { $default: #E3E6DA, dark: #262C24 }
+color.photo-2 { $default: #EFE2D6, dark: #30271F }
+color.photo-3 { $default: #DDE6E4, dark: #212B2A }
+color.photo-4 { $default: #ECE6D3, dark: #2E2B1E }
+color.photo-5 { $default: #E6DDE3, dark: #2B232A }
+color.photo-6 { $default: #DCE4D5, dark: #232B20 }
+
+font.family.display: "Bricolage Grotesque"
+
+font.size.ui:    15
+font.size.title: 22
+
+// Composites for the text styles the app repeats.
+typography.logo:       { fontFamily: font.family.display, fontSize: font.size.title, fontWeight: 700, letterSpacing: -0.025 }
+typography.card-title: { fontFamily: font.family.display, fontSize: font.size.xl, fontWeight: 700, lineHeight: 1.25, letterSpacing: -0.01 }
+typography.ui:         { fontFamily: font.family, fontSize: font.size.ui, fontWeight: 600 }
+typography.ui-medium:  { fontFamily: font.family, fontSize: font.size.ui, fontWeight: 500 }
+typography.body:       { fontFamily: font.family, fontSize: font.size.md, fontWeight: 400, lineHeight: 1.5 }
+typography.meta:       { fontFamily: font.family, fontSize: font.size.sm, fontWeight: 400 }
+
+// Spacing: the Tailwind scale, so p-2.5 is spacing.2-5 (10 px).
+
+// Radius: the Tailwind names, plus the 18 px of cards.
+radius.none: 0
+radius.sm:   4
+radius.md:   6
+radius.lg:   8
+radius.xl:   12
+radius.2xl:  16
+radius.card: 18
+radius.3xl:  24
+radius.full: 9999
+
+// Shadows from the app's arbitrary shadow classes.
+shadow.raised: [ drop(y: 10, blur: 28, color: color.shadow) ]
+shadow.float:  [ drop(y: 6, blur: 20, color: color.shadow) ]
+
+// Spacing: the Tailwind scale, so p-2.5 is space.2-5 (10 px) and gap-7 is space.7.
+space.0   { $type: number, $default: 0 }
+space.0-5 { $type: number, $default: 2 }
+space.1   { $type: number, $default: 4 }
+space.1-5 { $type: number, $default: 6 }
+space.2   { $type: number, $default: 8 }
+space.2-5 { $type: number, $default: 10 }
+space.3   { $type: number, $default: 12 }
+space.4   { $type: number, $default: 16 }
+space.4-5 { $type: number, $default: 18 }
+space.5   { $type: number, $default: 20 }
+space.6   { $type: number, $default: 24 }
+space.7   { $type: number, $default: 28 }
+space.8   { $type: number, $default: 32 }
+space.10  { $type: number, $default: 40 }
+space.12  { $type: number, $default: 48 }
+space.16  { $type: number, $default: 64 }
+
+// The app's arbitrary text sizes (text-[13px] and so on).
+font.size.2xs:     11
+font.size.caption: 13
+font.size.input:   17
+font.size.heading: 19
+
+// The app's arbitrary radii.
+radius.entry: 10
+radius.row:   14
+radius.panel: 22
+
+shadow.panel:  [ drop(y: 12, blur: 32, color: color.shadow) ]
+shadow.handle: [ drop(x: -4, blur: 16, color: color.shadow) ]
+
+// The accent layer over an illustration photo (opacity-35).
+
+// tracking-[0.04em] on uppercase labels.
+font.letterSpacing.caps: 0.04
+
+space.28  { $type: number, $default: 112 }
+
+// An illustration photo is grayscale under the accent color with multiply at 35 %.
+// That equals a duotone from black to these tints (white multiplied by the tone).
+color.illustration-dark  { $default: #000000, dark: #000000 }
+color.illustration-light { $default: #EBBFB5, dark: #F4C5BA }
+
+// The illustration label is white in both themes (text-white in RecipePhoto).
+color.photo-label        { $default: #FFFFFF, dark: #FFFFFF }
+color.photo-label-shadow { $default: #00000080, dark: #00000080 }
+
+// The recipe page and the cooking view.
+font.size.cook-item:       21
+font.size.section-sm:      26
+font.size.section:         28
+font.size.cook-title:      34
+font.size.recipe-title-sm: 44
+font.size.recipe-title:    68
+font.lineHeight.title: 1.02
+font.lineHeight.list:  1.4
+font.letterSpacing.title:   -0.035
+font.letterSpacing.heading: -0.02
+font.letterSpacing.label:   0.08
+// text-white, the same in both themes.
+color.white { $default: #FFFFFF, dark: #FFFFFF }
+space.0-75 { $type: number, $default: 3 }
+space.3-5  { $type: number, $default: 14 }
+space.5-5  { $type: number, $default: 22 }
+space.14   { $type: number, $default: 56 }
+space.18   { $type: number, $default: 72 }
+radius.check: 9
+// shadow-xl of the dialogs.
+shadow.dialog: [ drop(y: 20, blur: 25, spread: -5, color: color.shadow), drop(y: 8, blur: 10, spread: -6, color: color.shadow) ]
+
+// The recipe editor.
+space.2-25 { $type: number, $default: 9 }
+space.6-5  { $type: number, $default: 26 }
+space.11   { $type: number, $default: 44 }
+space.20   { $type: number, $default: 80 }
+// The copy of a row that follows the pointer while it is dragged.
+shadow.drag: [ drop(y: 8, blur: 24, color: color.shadow) ]
+
+// The week plan: rounded-[20px] on day rows and sections, rounded-[9px] on small thumbnails.
+radius.section: 20
+radius.thumb: 9
+// The week plan: py-px, gap-1.25, sm:pr-26 and mt-34.
+space.px   { $type: number, $default: 1 }
+space.1-25 { $type: number, $default: 5 }
+space.26   { $type: number, $default: 104 }
+space.34   { $type: number, $default: 136 }
+// The week tabs (shadow-[0_1px_2px]) and the suggestion popovers (shadow-[0_12px_28px]).
+shadow.tab:     [ drop(y: 1, blur: 2, color: color.shadow) ]
+shadow.popover: [ drop(y: 12, blur: 28, color: color.shadow) ]
+// tracking-[0.06em] on the weekday labels of the week stream, tracking-[-0.01em] on day names.
+font.letterSpacing.weekday: 0.06
+font.letterSpacing.day-name: -0.01
+
+// The login and profile pages: page titles text-[clamp(32px,5vw,40px)] and text-[clamp(34px,5vw,46px)] at the desktop width, leading-[1.05], tracking-[-0.03em].
+font.size.login-title:   40
+font.size.profile-title: 46
+font.lineHeight.page-title: 1.05
+font.letterSpacing.page-title: -0.03
+// tracking-[-0.01em] on the profile card headings, tracking-[0.02em] on the secret field.
+font.letterSpacing.card-title: -0.01
+font.letterSpacing.secret: 0.02
+// The profile dialogs: shadow-[0_24px_60px] in the shadow color.
+shadow.modal: [ drop(y: 24, blur: 60, color: color.shadow) ]

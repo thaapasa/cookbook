@@ -38,6 +38,8 @@ design/**/*.jpeg
 design/**/*.webp
 design/**/*.gif
 design/**/*.avif
+# Sample photos generated for the Brilliant design
+!design/brilliant/Assets/photos/*.jpg
 
 # Vale styles that vale sync downloads
 /.vale/styles/*
