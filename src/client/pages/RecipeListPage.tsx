@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, ToggleButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
@@ -42,6 +42,8 @@ function RecipeList() {
   const showPanel = headerSearch;
   const panel = usePanelState();
   const panelOpen = showPanel && panel.open;
+  const listRef = useRef<HTMLUListElement>(null);
+  const keepTopCard = useKeepTopCard(listRef, panelOpen);
   const dropSource: PanelDropSource = {
     type: recipeDragType,
     toEntry: (id) => {
@@ -113,6 +115,7 @@ function RecipeList() {
             {list.data.recipes.length ? (
               // Narrower cards beside the week panel keep three columns on a laptop screen.
               <ul
+                ref={listRef}
                 className={`grid gap-x-6 gap-y-7 ${
                   panelOpen
                     ? 'grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))]'
@@ -120,7 +123,7 @@ function RecipeList() {
                 }`}
               >
                 {list.data.recipes.map((recipe) => (
-                  <li key={recipe.id} className="flex">
+                  <li key={recipe.id} data-recipe-id={recipe.id} className="flex">
                     <RecipeCard recipe={recipe} draggable={panelOpen} />
                   </li>
                 ))}
@@ -135,9 +138,51 @@ function RecipeList() {
         )}
         <BackToTop besidePanel={panelOpen} />
       </main>
-      {showPanel && <WeekPanel panel={panel} source={dropSource} />}
+      {showPanel && (
+        <WeekPanel
+          panel={{
+            ...panel,
+            update: (next) => {
+              keepTopCard();
+              panel.update(next);
+            },
+          }}
+          source={dropSource}
+        />
+      )}
     </div>
   );
+}
+
+/**
+ * Keeps the top card of the list in place when the panel opens or closes and the grid
+ * changes its columns. Call the returned function just before the change. At the top of
+ * the page, the page stays at the top.
+ */
+function useKeepTopCard(listRef: RefObject<HTMLUListElement | null>, panelOpen: boolean) {
+  const anchor = useRef<{ id: string; top: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const saved = anchor.current;
+    anchor.current = null;
+    const card = saved && listRef.current?.querySelector(`[data-recipe-id="${saved.id}"]`);
+    // Relative to where the card is now, in case the browser's own scroll anchoring moved it.
+    if (card) window.scrollBy(0, card.getBoundingClientRect().top - saved.top);
+  }, [listRef, panelOpen]);
+
+  return () => {
+    anchor.current = null;
+    const list = listRef.current;
+    if (!list || window.scrollY === 0) return;
+    // The first card in the list order that shows at least partly, so the leftmost card on the top row.
+    for (const item of list.children) {
+      const rect = item.getBoundingClientRect();
+      if (rect.bottom > 0 && item instanceof HTMLElement && item.dataset.recipeId) {
+        anchor.current = { id: item.dataset.recipeId, top: rect.top };
+        return;
+      }
+    }
+  };
 }
 
 // The width of the photo in the recipe grid above: the page is up to 1160 px wide

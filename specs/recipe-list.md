@@ -37,3 +37,5 @@ dragging recipes from the list. Next week is the main use case.
       to the recipe, its text is the recipe title, and it goes to the end of the day.
 - [x] User can add the same recipe to many days, many recipes to one day, and the same recipe to one
       day more than once.
+- [x] When the user opens or closes the panel, the recipes at the top of the screen stay at the top,
+      even when the list changes its number of columns.
