@@ -7,14 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { addDays, weekDates, type WeekPlanEntry } from '../../shared/week-plan.ts';
 import { weekPlanQuery } from '../api.ts';
 import { BackLink, useBackState } from '../back.tsx';
-import { primaryButtonClass } from '../components/fieldStyles.ts';
-import {
-  CheckIcon,
-  ChevronLeftIcon,
-  CloseIcon,
-  LinkIcon,
-  TextLinesIcon,
-} from '../components/icons.tsx';
+import { ChevronLeftIcon, CloseIcon, LinkIcon, TextLinesIcon } from '../components/icons.tsx';
 import { RecipeThumb } from '../components/RecipePhoto.tsx';
 import { RequireUser } from '../components/RequireUser.tsx';
 import {
@@ -95,13 +88,6 @@ function WeekEditor() {
           </BackLink>
           <h1 className="font-display text-xl font-bold">{t('weekEdit.title')}</h1>
           <span className="text-muted tabular-nums">{format.range(start, addDays(start, 6))}</span>
-          <BackLink
-            fallback={{ to: '/week/$start', params: { start } }}
-            className={`${primaryButtonClass} ml-auto`}
-          >
-            <CheckIcon />
-            {t('weekEdit.done')}
-          </BackLink>
         </div>
       </header>
 

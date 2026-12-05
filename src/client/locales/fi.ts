@@ -268,7 +268,6 @@ export const fi = {
   weekEdit: {
     back: 'Takaisin',
     title: 'Muokkaa viikkoa',
-    done: 'Valmis',
     hint: 'Hae reseptiä nimellä tai kirjoita ateria vapaasti. Vedä kahvasta siirtääksesi aterian toiseen kohtaan tai toiselle päivälle. Kahvaa voi siirtää myös nuolinäppäimillä.',
     recipe: 'Resepti',
     text: 'Ateria, {{day}}',

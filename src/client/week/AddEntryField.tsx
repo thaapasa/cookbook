@@ -99,7 +99,9 @@ function EntryInput({ matchCount, onEnter }: { matchCount: number; onEnter: () =
   return (
     <div onKeyDownCapture={onKeyDownCapture} className="relative">
       <PlusIcon className="pointer-events-none absolute top-3.25 left-3.5 text-faint" />
+      {/* Without the hint, Android shows a Next key that moves to the next field without Enter. */}
       <Input
+        enterKeyHint="enter"
         placeholder={t('weekEdit.addPlaceholder')}
         className="min-h-11 w-full rounded-xl border border-dashed border-field bg-field-soft py-2.25 pr-3.5 pl-10 text-base text-ink focus:border-accent focus:border-solid focus:outline-2 focus:outline-offset-1 focus:outline-accent"
       />
