@@ -16,14 +16,20 @@ const textKey = 'add-as-text';
 
 /**
  * A field that adds an entry. It suggests matching recipes, and Enter adds the
- * typed text without a recipe link.
+ * typed text without a recipe link. With `onClose`, the field closes when it
+ * loses focus, and on Escape when no suggestions show.
  */
 export function AddEntryField(props: {
   label: string;
   onAddRecipe: (recipe: RecipeSummary) => void;
   onAddText: (text: string) => void;
+  /** Makes the field as tall as an entry in the week panel. */
+  compact?: boolean;
+  placeholder?: string;
+  autoFocus?: boolean;
+  onClose?: () => void;
 }) {
-  const { label, onAddRecipe, onAddText } = props;
+  const { label, onAddRecipe, onAddText, compact, placeholder, autoFocus, onClose } = props;
   const { t } = useTranslation();
   const [input, setInput] = useState('');
   const matches = useRecipeSuggestions(input);
@@ -51,9 +57,17 @@ export function AddEntryField(props: {
       allowsCustomValue
       allowsEmptyCollection={false}
       menuTrigger="input"
+      onBlur={onClose}
       className="relative"
     >
-      <EntryInput matchCount={matches.length} onEnter={addText} />
+      <EntryInput
+        matchCount={matches.length}
+        onEnter={addText}
+        onEscape={onClose}
+        compact={compact}
+        placeholder={placeholder}
+        autoFocus={autoFocus}
+      />
       <Popover placement="bottom start" className={suggestionsPopoverClass}>
         <ListBox
           aria-label={t('weekEdit.suggestions')}
@@ -83,8 +97,19 @@ export function AddEntryField(props: {
   );
 }
 
-/** The input of the field. Enter adds the typed text unless the user moved to a suggestion. */
-function EntryInput({ matchCount, onEnter }: { matchCount: number; onEnter: () => void }) {
+/**
+ * The input of the field. Enter adds the typed text unless the user moved to a
+ * suggestion. Escape calls `onEscape` when no suggestions show.
+ */
+function EntryInput(props: {
+  matchCount: number;
+  onEnter: () => void;
+  onEscape?: () => void;
+  compact?: boolean;
+  placeholder?: string;
+  autoFocus?: boolean;
+}) {
+  const { matchCount, onEnter, onEscape, compact, placeholder, autoFocus } = props;
   const { t } = useTranslation();
   const state = useMenuFollowsInput(matchCount);
   const onKeyDownCapture = (e: KeyboardEvent) => {
@@ -93,17 +118,24 @@ function EntryInput({ matchCount, onEnter }: { matchCount: number; onEnter: () =
       e.stopPropagation();
       state?.close();
       onEnter();
+    } else if (e.key === 'Escape' && onEscape && !state?.isOpen) {
+      e.preventDefault();
+      e.stopPropagation();
+      onEscape();
     }
   };
 
   return (
     <div onKeyDownCapture={onKeyDownCapture} className="relative">
-      <PlusIcon className="pointer-events-none absolute top-3.25 left-3.5 text-faint" />
+      <PlusIcon
+        className={`pointer-events-none absolute left-3.5 text-faint ${compact ? 'top-3' : 'top-3.25'}`}
+      />
       {/* Without the hint, Android shows a Next key that moves to the next field without Enter. */}
       <Input
         enterKeyHint="enter"
-        placeholder={t('weekEdit.addPlaceholder')}
-        className="min-h-11 w-full rounded-xl border border-dashed border-field bg-field-soft py-2.25 pr-3.5 pl-10 text-base text-ink focus:border-accent focus:border-solid focus:outline-2 focus:outline-offset-1 focus:outline-accent"
+        placeholder={placeholder ?? t('weekEdit.addPlaceholder')}
+        autoFocus={autoFocus}
+        className={`${compact ? 'min-h-10.5 py-2' : 'min-h-11 py-2.25'} w-full rounded-xl border border-dashed border-field bg-field-soft pr-3.5 pl-10 text-base text-ink focus:border-accent focus:border-solid focus:outline-2 focus:outline-offset-1 focus:outline-accent`}
       />
     </div>
   );

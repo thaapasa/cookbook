@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
@@ -17,11 +17,13 @@ import {
   ChevronRightIcon,
   CloseIcon,
   GripIcon,
+  PlusIcon,
   TextLinesIcon,
 } from '../components/icons.tsx';
 import { RecipeThumb } from '../components/RecipePhoto.tsx';
 import { useActiveDragType, useDragSource, useDropTarget } from '../editor/sortable.tsx';
 import { useMediaQuery } from '../media.ts';
+import { AddEntryField } from './AddEntryField.tsx';
 import { useWeekPlanChanges } from './changes.ts';
 import { useFormatDay, useWeekTitle } from './dates.ts';
 import type { usePanelState } from './panel-state.ts';
@@ -145,6 +147,8 @@ function WeekPlanPanel(props: {
   const title = useWeekTitle(start);
   const entries = plan.data ?? [];
   const dropTypes = [source.type, entryDragType];
+  // The day whose field for a new entry is open. One day at a time.
+  const [addingDate, setAddingDate] = useState<string | null>(null);
 
   const dropOn = (date: string, key: string, type: string) => {
     onEdit();
@@ -159,6 +163,12 @@ function WeekPlanPanel(props: {
   const remove = (id: string) => {
     onEdit();
     changes.remove(id);
+  };
+  // The new entry shows only when the server answers, so the field stays open
+  // until then. Otherwise the empty day would flash its placeholder.
+  const add = (entry: AddEntryInput) => {
+    onEdit();
+    changes.add(entry, { onSettled: () => setAddingDate(null) });
   };
 
   return (
@@ -214,6 +224,10 @@ function WeekPlanPanel(props: {
               dropTypes={dropTypes}
               onDrop={(key, type) => dropOn(date, key, type)}
               onRemove={remove}
+              adding={addingDate === date}
+              onStartAdding={() => setAddingDate(date)}
+              onAdd={(entry) => add({ date, ...entry })}
+              onCloseAdding={() => setAddingDate((d) => (d === date ? null : d))}
             />
           ))}
         </ol>
@@ -244,8 +258,22 @@ function DayRow(props: {
   dropTypes: string[];
   onDrop: (key: string, type: string) => void;
   onRemove: (id: string) => void;
+  adding: boolean;
+  onStartAdding: () => void;
+  onAdd: (entry: Pick<AddEntryInput, 'text' | 'recipeId'>) => void;
+  onCloseAdding: () => void;
 }) {
-  const { date, entries, dropTypes, onDrop, onRemove } = props;
+  const {
+    date,
+    entries,
+    dropTypes,
+    onDrop,
+    onRemove,
+    adding,
+    onStartAdding,
+    onAdd,
+    onCloseAdding,
+  } = props;
   const { t } = useTranslation();
   const format = useFormatDay();
   const { ref, position } = useDropTarget<HTMLLIElement>(
@@ -257,6 +285,13 @@ function DayRow(props: {
   const over = position !== null;
   const dragging = activeType !== null && dropTypes.includes(activeType);
   const day = format.shortWeekday(date);
+  const empty = entries.length === 0;
+  const addLabel = t('weekPanel.addTo', { day: `${day} ${format.dayMonth(date)}` });
+
+  // A drag over the day closes its field, so that the drop target shows.
+  useEffect(() => {
+    if (over && adding) onCloseAdding();
+  }, [over, adding, onCloseAdding]);
 
   return (
     <li
@@ -283,16 +318,31 @@ function DayRow(props: {
             onRemove={() => onRemove(entry.id)}
           />
         ))}
-        {(entries.length === 0 || over) && (
-          <span
-            className={`flex min-h-10 items-center rounded-[10px] px-2.5 text-sm ${
-              over
-                ? 'font-semibold text-today-ink'
-                : 'border-[1.5px] border-dashed border-line text-faint'
-            }`}
-          >
-            {over ? t('weekPanel.dropHere') : t('weekPanel.empty')}
+        {over ? (
+          <span className="flex min-h-10.5 items-center rounded-[10px] px-2.5 text-sm font-semibold text-today-ink">
+            {t('weekPanel.dropHere')}
           </span>
+        ) : adding && empty ? (
+          <AddEntryField
+            label={addLabel}
+            placeholder={t('weekPanel.addPlaceholder')}
+            onAddRecipe={(recipe) => onAdd({ text: recipe.title, recipeId: recipe.id })}
+            onAddText={(text) => onAdd({ text })}
+            onClose={onCloseAdding}
+            compact
+            autoFocus
+          />
+        ) : (
+          empty && (
+            <Button
+              onPress={onStartAdding}
+              aria-label={addLabel}
+              className="group flex min-h-10.5 cursor-pointer items-center gap-2 rounded-[10px] border-[1.5px] border-dashed border-line px-2.5 text-left text-sm text-faint hover:border-field hover:bg-field-soft hover:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <PlusIcon size={14} className="hidden group-hover:block" />
+              {t('weekPanel.empty')}
+            </Button>
+          )
         )}
       </span>
     </li>

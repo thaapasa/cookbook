@@ -71,6 +71,12 @@ days. The [recipe list](recipe-list.md#week-panel) and the [week stream](#week-s
 - [x] User can drag an entry from one day to another day of the week in the panel.
 - [x] User can remove an entry from its day with the × button on the entry. There is no undo, but
       the [change history](#editing) records the removal.
+- [x] User can add an entry to a day with no entries by clicking the day's placeholder. A field for
+      adding an entry takes the place of the placeholder and works as in the [edit view](#editing).
+      After the user adds an entry, the field closes. The user adds more entries to a day by
+      dragging them from other days.
+- [x] Only one day has the field open at a time. If the user drags an item over that day, the field
+      closes.
 - [x] The app saves each change at once, as the week edit view does.
 - [x] If another user changes the week, the panel shows the change without a reload.
 - [x] A link in the panel opens the edit view of the week.
