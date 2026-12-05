@@ -27,3 +27,6 @@ paths = ["node_modules"]
 
 [disk.cache.yarn]
 paths = ["~/.yarn/berry/cache", "~/.cache/node/corepack"]
+
+[disk]
+size = "20 GB"
