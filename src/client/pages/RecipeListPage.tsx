@@ -5,11 +5,12 @@ import { Button, ToggleButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
 import type { RecipeSummary } from '../../shared/recipe.ts';
-import { meQuery, recipeListQuery, tagsQuery } from '../api.ts';
+import { recipeListQuery, tagsQuery } from '../api.ts';
 import { useBackState } from '../back.tsx';
 import { ChevronUpIcon, ClockIcon } from '../components/icons.tsx';
 import { RecipePhoto } from '../components/RecipePhoto.tsx';
 import { RecipeSearchField } from '../components/RecipeSearchField.tsx';
+import { RequireUser } from '../components/RequireUser.tsx';
 import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
 import { useDragSource } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
@@ -20,6 +21,14 @@ import { type PanelDropSource, WeekPanel } from '../week/WeekPanel.tsx';
 const route = getRouteApi('/_main/');
 
 export function RecipeListPage() {
+  return (
+    <RequireUser>
+      <RecipeList />
+    </RequireUser>
+  );
+}
+
+function RecipeList() {
   const { t } = useTranslation();
   const { q = '', tags = [] } = route.useSearch();
   const navigate = route.useNavigate();
@@ -29,9 +38,8 @@ export function RecipeListPage() {
   });
   const allTags = useQuery(tagsQuery).data ?? [];
   const headerSearch = useMediaQuery(headerSearchMedia);
-  const user = useQuery(meQuery).data?.user;
   // Phones have no room for the week panel beside the list.
-  const showPanel = !!user && headerSearch;
+  const showPanel = headerSearch;
   const panel = usePanelState();
   const panelOpen = showPanel && panel.open;
   const dropSource: PanelDropSource = {

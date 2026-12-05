@@ -173,6 +173,14 @@ export const LinkIcon = (p: IconProps) => (
   </Stroke>
 );
 
+/** The share sheet of the operating system. */
+export const ShareIcon = (p: IconProps) => (
+  <Stroke {...p}>
+    <path d="M12 15V3M8 7l4-4 4 4" />
+    <path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6a2.5 2.5 0 0 0-2.5-2.5H16" />
+  </Stroke>
+);
+
 /** Six dots, shown on drag handles. */
 export function GripIcon({ size = 18 }: { size?: number }) {
   return (

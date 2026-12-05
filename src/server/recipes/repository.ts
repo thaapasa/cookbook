@@ -438,3 +438,38 @@ async function insertContent(tx: Tx, recipeId: string, content: RecipeContent): 
 async function refreshSearch(tx: Tx, recipeId: string): Promise<void> {
   await tx`SELECT refresh_recipe_search(${recipeId})`;
 }
+
+/**
+ * Returns the share token of a recipe, `null` if the recipe isn't shared, or
+ * `undefined` if the recipe does not exist.
+ */
+export async function getShareToken(recipeId: string): Promise<string | null | undefined> {
+  const [row] = await sql<{ shareToken: string | null }[]>`
+    SELECT share_token FROM recipes WHERE id = ${recipeId}
+  `;
+  return row ? row.shareToken : undefined;
+}
+
+/**
+ * Shares a recipe with `token`, unless it's already shared. Returns the token of the
+ * recipe, or `null` if the recipe does not exist.
+ */
+export async function shareRecipe(recipeId: string, token: string): Promise<string | null> {
+  const [row] = await sql<{ shareToken: string }[]>`
+    UPDATE recipes SET share_token = coalesce(share_token, ${token})
+    WHERE id = ${recipeId} RETURNING share_token
+  `;
+  return row ? row.shareToken : null;
+}
+
+/** Ends the sharing of a recipe. Returns `false` if the recipe does not exist. */
+export async function unshareRecipe(recipeId: string): Promise<boolean> {
+  const rows = await sql`UPDATE recipes SET share_token = NULL WHERE id = ${recipeId}`;
+  return rows.count > 0;
+}
+
+/** Returns the recipe that has the share token, or `null` if no recipe has it. */
+export async function getSharedRecipe(token: string): Promise<Recipe | null> {
+  const [row] = await sql<{ id: string }[]>`SELECT id FROM recipes WHERE share_token = ${token}`;
+  return row ? getRecipe(row.id) : null;
+}

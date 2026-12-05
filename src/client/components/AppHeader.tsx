@@ -22,12 +22,12 @@ import { RecipeSearchField } from './RecipeSearchField.tsx';
 
 export function AppHeader() {
   const { t } = useTranslation();
-  const me = useQuery(meQuery);
-  const user = me.data?.user;
+  const user = useQuery(meQuery).data?.user;
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const backState = useBackState();
   const wideScreen = useMediaQuery(headerSearchMedia);
-  const headerSearch = wideScreen && pathname !== '/login';
+  // Without a login, the only page with the header is the login page.
+  const headerSearch = wideScreen && !!user;
 
   return (
     <header className="border-b border-line">
@@ -62,19 +62,7 @@ export function AppHeader() {
               <UserMenu user={user} isProfile={pathname === '/profile'} />
             </>
           ) : (
-            <>
-              <ThemeButton />
-              {me.isSuccess && pathname !== '/login' && (
-                <Link
-                  to="/login"
-                  search={{ redirect: backState.back.href }}
-                  state={backState}
-                  className="inline-flex min-h-11 items-center px-3 text-[15px] font-semibold text-muted no-underline hover:text-accent-strong"
-                >
-                  {t('app.login')}
-                </Link>
-              )}
-            </>
+            <ThemeButton />
           )}
         </nav>
       </div>
@@ -180,7 +168,7 @@ const themeIcons: Record<ThemeMode, typeof SunIcon> = {
 };
 
 /** Shows the current theme and switches to the next one on press. */
-function ThemeButton() {
+export function ThemeButton() {
   const { t } = useTranslation();
   const mode = useThemeMode();
   const Icon = themeIcons[mode];

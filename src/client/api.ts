@@ -68,6 +68,35 @@ export const recipeQuery = (id: string) =>
     queryFn: () => request<Recipe>(`/api/app/recipes/${id}`),
   });
 
+/** A recipe that someone shared, for anyone with the link. */
+export const sharedRecipeQuery = (token: string) =>
+  queryOptions({
+    queryKey: ['shared', token],
+    queryFn: () => request<Recipe>(`/api/app/shared/${token}`),
+  });
+
+/** The token of the shared link of a recipe, or null when the recipe isn't shared. */
+export const shareTokenQuery = (recipeId: string) =>
+  queryOptions({
+    queryKey: ['recipe', recipeId, 'share'],
+    queryFn: () => request<{ token: string | null }>(`/api/app/recipes/${recipeId}/share`),
+  });
+
+/** Shares a recipe, or returns the token of its existing link. */
+export function shareRecipe(recipeId: string): Promise<{ token: string }> {
+  return request(`/api/app/recipes/${recipeId}/share`, { method: 'POST' });
+}
+
+/** Ends the sharing of a recipe. Its link stops working. */
+export function unshareRecipe(recipeId: string): Promise<void> {
+  return request(`/api/app/recipes/${recipeId}/share`, { method: 'DELETE' });
+}
+
+/** The address of the shared link with the token. */
+export function sharedRecipeUrl(token: string): string {
+  return `${window.location.origin}/shared/${token}`;
+}
+
 export const meQuery = queryOptions({
   queryKey: ['me'],
   queryFn: () => request<{ user: User | null }>('/api/app/auth/me'),
@@ -75,15 +104,11 @@ export const meQuery = queryOptions({
 
 /**
  * Updates the cache after a login or a logout. Every login and logout must go through it.
- * The server shows the untested mark only to logged-in users, so the recipes cached before
- * the change can have the wrong mark. All of them refetch, also those of pages that aren't
- * on screen. The pages keep showing their cached data until the new data arrives, so going
- * back to a page after a login keeps its scroll position.
+ * A logout removes all other cached data, so that no recipes stay in memory without a login.
  */
 export function onLoginChange(queryClient: QueryClient, user: User | null): void {
   queryClient.setQueryData(meQuery.queryKey, { user });
-  void queryClient.invalidateQueries({ queryKey: ['recipes'], refetchType: 'all' });
-  void queryClient.invalidateQueries({ queryKey: ['recipe'], refetchType: 'all' });
+  if (!user) queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== meQuery.queryKey[0] });
 }
 
 /** The response of a change to a recipe: the new version of the recipe. */

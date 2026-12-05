@@ -13,8 +13,9 @@ Primary keys are UUIDv7 values from PostgreSQL `uuidv7()`.
   palaa)." The times are in minutes. The source is a URL or free text. A recipe has at most one
   photo and can have many tags. The photo can be marked as an illustration, which means it shows a
   similar dish and not the recipe as made. A recipe can be marked as untested, which means that
-  nobody has made it yet. The version is a number that goes up on every change to the recipe, its
-  photo, or its notes.
+  nobody has made it yet. A recipe can have a shared link, which shows it to anyone with the link
+  without a login. The version is a number that goes up on every change to the recipe, its photo, or
+  its notes.
 - **Ingredient**: amount, name, and note as free text, in a fixed order within the recipe. Only the
   name is required. The amount includes the unit and can be a range, such as "100–120 ml." The note
   holds extra details, such as a preferred brand. Ingredients can be grouped, for example "Dough"
@@ -195,12 +196,9 @@ the rest of the recipe, and each revision records it. Unlike the other fields, a
 the mark out or sends null keeps the current value, so an MCP agent that doesn't know about the mark
 can't clear it by accident. The revision stores the value that the recipe ends up with.
 
-The recipe list and the recipe page show the mark only to logged-in users. The server sends the mark
-as false to users who aren't logged in, so the client needs no check of its own. Because the
-response depends on the user, logging in and out refetches all cached recipes, also those that no
-page on screen shows. Until the new data arrives, a page shows its cached copy, so an editor opened
-right after a login can start from a copy with the wrong mark. To keep a save from clearing the
-mark, the editor sends it only for a new recipe or when the user changes the checkbox.
+The mark is for the family only. The shared link of a recipe sends the mark as false, so the shared
+page needs no check of its own. The editor sends the mark only for a new recipe or when the user
+changes the checkbox, so a save from a cached copy that is out of date can't clear it.
 
 Rejected alternatives:
 
@@ -208,6 +206,35 @@ Rejected alternatives:
   clear the mark without anyone noticing.
 - A separate endpoint and MCP tool for the mark, like the illustration flag. The mark is about the
   recipe, not the photo, and a separate tool adds a call to every import of an untested recipe.
+
+### Only the shared link of a recipe works without a login
+
+Every page and API call needs a login, because the recipes come from many sources and aren't the
+family's to publish. A user can share one recipe with a link instead. The link has a random token of
+32 bytes, and `/api/app/shared/:token` returns the recipe for it without a login. The viewer counts
+as someone who isn't logged in, so the response hides the untested mark. The shared page shows the
+notes, which are part of the recipe for the family.
+
+A recipe has at most one link, in the `share_token` column. Sharing again returns the same token,
+and ending the share clears it, so the old link stops working and the next share gets a new token.
+The token is stored as is, not hashed, because the share dialog shows the link again. A leaked token
+shows only one recipe.
+
+The photos stay public under `/images/`. Their file names are random UUIDs, so only someone who has
+seen the recipe knows them, and the shared page can show them without a login.
+
+Every response has the header `X-Robots-Tag: noindex, nofollow`, so search engines that find a
+shared link don't index it. `robots.txt` doesn't block the crawlers, because a crawler that can't
+fetch a page never sees the header and can still list the address.
+
+Rejected alternatives:
+
+- A new link for each share, each revoked on its own. The app would need a list of links per recipe,
+  and the family shares a recipe rarely.
+- Hashing the token like the session and the personal tokens. The dialog could then show the link
+  only once, like a new personal token.
+- Serving the photos only to logged-in users and to the shared links. Each photo request would need
+  a check, and the random file names already keep the photos private.
 
 ### The editor saves only over the version it loaded
 

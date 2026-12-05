@@ -9,12 +9,19 @@ import { imagesDir } from './images.ts';
 import { integrationRoutes } from './integration/routes.ts';
 import { mcpRoutes } from './mcp/routes.ts';
 import { profileRoutes } from './profile/routes.ts';
-import { recipeRoutes, tagRoutes } from './recipes/routes.ts';
+import { recipeRoutes, sharedRoutes, tagRoutes } from './recipes/routes.ts';
 import { weekPlanRoutes } from './week-plan/routes.ts';
 
 const clientDir = 'dist/client';
 
 export const app = new Hono<AuthEnv>();
+
+// The recipes are private, and the shared links are for the people they are sent to.
+// No search engine should index any page or file of the app.
+app.use(async (c, next) => {
+  await next();
+  c.header('x-robots-tag', 'noindex, nofollow');
+});
 
 app.get('/health', async (c) => {
   await sql`SELECT 1`;
@@ -33,8 +40,10 @@ const limitApiBody: MiddlewareHandler = (c, next) =>
 app.use('/api/*', limitApiBody);
 
 // The API of the app's own client, which authenticates with the session cookie.
+// Every route needs a login, except the login itself and the shared recipes.
 app.use('/api/app/*', csrf(), sessionMiddleware);
 app.route('/api/app/auth', authRoutes);
+app.route('/api/app/shared', sharedRoutes);
 app.route('/api/app/profile', profileRoutes);
 app.route('/api/app/recipes', recipeRoutes);
 app.route('/api/app/tags', tagRoutes);

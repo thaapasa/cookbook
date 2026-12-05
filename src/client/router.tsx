@@ -7,7 +7,7 @@ import {
 } from '@tanstack/react-router';
 import { z } from 'zod';
 
-import { recipeListQuery } from './api.ts';
+import { meQuery, recipeListQuery } from './api.ts';
 import { type BackTarget, ExternalSearch } from './back.tsx';
 import { AppHeader } from './components/AppHeader.tsx';
 import { CookingPage } from './pages/CookingPage.tsx';
@@ -16,6 +16,7 @@ import { LoginPage } from './pages/LoginPage.tsx';
 import { ProfilePage } from './pages/ProfilePage.tsx';
 import { RecipeListPage } from './pages/RecipeListPage.tsx';
 import { RecipePage } from './pages/RecipePage.tsx';
+import { SharedCookingPage, SharedRecipePage } from './pages/SharedRecipePage.tsx';
 import { WeekEditPage } from './pages/WeekEditPage.tsx';
 import { WeekPage } from './pages/WeekPage.tsx';
 import { WeekStreamPage } from './pages/WeekStreamPage.tsx';
@@ -60,8 +61,12 @@ const recipeListRoute = createRoute({
   // Opening the page waits for the list, so that the router can restore the scroll
   // position, also after a reload. Typing in the search field does not wait; the
   // page shows the previous results until the new ones arrive.
+  // Without a login, the page sends the user to the login page and needs no list. If
+  // the list fails, such as when the session has ended, the page handles the error.
   loader: async ({ deps, cause }) => {
-    if (cause === 'enter') await queryClient.ensureQueryData(recipeListQuery(deps));
+    if (cause !== 'enter') return;
+    const { user } = await queryClient.ensureQueryData(meQuery);
+    if (user) await queryClient.ensureQueryData(recipeListQuery(deps)).catch(() => undefined);
   },
   component: RecipeListPage,
 });
@@ -112,6 +117,19 @@ const cookingRoute = createRoute({
   path: '/recipes/$recipeId/cook',
   validateSearch: ExternalSearch,
   component: CookingPage,
+});
+
+/** A recipe that someone shared with a link. These pages don't need a login. */
+const sharedRecipeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/shared/$token',
+  component: SharedRecipePage,
+});
+
+const sharedCookingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/shared/$token/cook',
+  component: SharedCookingPage,
 });
 
 const weekRoute = createRoute({
@@ -170,6 +188,8 @@ export const router = createRouter({
     editRecipeRoute,
     cookingRoute,
     weekEditRoute,
+    sharedRecipeRoute,
+    sharedCookingRoute,
   ]),
   scrollRestoration: true,
 });

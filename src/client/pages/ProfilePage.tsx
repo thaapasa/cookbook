@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import {
   Button,
   Dialog,
@@ -33,6 +33,7 @@ import {
 import { CheckIcon, CopyIcon } from '../components/icons.tsx';
 import { PasswordField } from '../components/PasswordField.tsx';
 import { PageMessage, RequireUser } from '../components/RequireUser.tsx';
+import { useCopy } from '../copy.ts';
 import { useFormatDate } from '../format.ts';
 
 const cardClass = 'flex flex-col gap-3.5 rounded-[20px] border border-line-soft bg-card p-5.5';
@@ -305,26 +306,11 @@ const secretFieldClass = fieldClass
   .replace('bg-card', 'bg-paper')
   .replace('text-base', 'font-mono text-[17px] tracking-[0.02em]');
 
-const copiedFlashMs = 1500;
-
 /** A read-only field with a copy button. */
 function SecretField({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  const resetTimer = useRef<number>(undefined);
-  // The clipboard API only works on HTTPS and localhost. Elsewhere the user
-  // selects the text.
-  const canCopy = !!navigator.clipboard;
+  const { canCopy, copied, copy } = useCopy();
   const copyLabel = copied ? t('profile.copied') : t('profile.copy');
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(value);
-    setCopied(true);
-    window.clearTimeout(resetTimer.current);
-    resetTimer.current = window.setTimeout(() => setCopied(false), copiedFlashMs);
-  };
-
-  useEffect(() => () => window.clearTimeout(resetTimer.current), []);
 
   return (
     <div className="flex items-center gap-2">
@@ -333,7 +319,7 @@ function SecretField({ label, value }: { label: string; value: string }) {
       </TextField>
       {canCopy && (
         <Button
-          onPress={() => void copy()}
+          onPress={() => copy(value)}
           aria-label={copyLabel}
           className="grid size-11 flex-none cursor-pointer place-items-center rounded-full border border-field bg-card text-ink"
         >

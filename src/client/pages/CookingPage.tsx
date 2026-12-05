@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { getRouteApi } from '@tanstack/react-router';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { getRouteApi, type LinkOptions } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { Button, Checkbox, ToggleButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import type { Recipe } from '../../shared/recipe.ts';
 import { ApiError, recipeQuery } from '../api.ts';
 import { BackLink } from '../back.tsx';
 import { CloseIcon, ResetIcon, SunIcon } from '../components/icons.tsx';
+import { RequireUser } from '../components/RequireUser.tsx';
 import { emptyCookingState, isEmpty, useCookingState } from '../cooking/state.ts';
 import { useFormatMinutes } from '../format.ts';
 
@@ -17,10 +18,36 @@ const sectionHeading = 'font-display text-[26px] font-bold';
 const groupHeading = 'text-[15px] font-semibold tracking-[0.08em] text-cook-muted uppercase';
 
 export function CookingPage() {
-  const { t } = useTranslation();
+  return (
+    <RequireUser>
+      <CookingView />
+    </RequireUser>
+  );
+}
+
+function CookingView() {
   const { recipeId } = route.useParams();
   const recipe = useQuery(recipeQuery(recipeId));
+  return (
+    <CookingScreen
+      recipe={recipe}
+      closeFallback={{ to: '/recipes/$recipeId', params: { recipeId } }}
+    />
+  );
+}
 
+/**
+ * The cooking view of a recipe query. `closeFallback` is the page that the close
+ * link opens when the browser has no page to go back to.
+ */
+export function CookingScreen({
+  recipe,
+  closeFallback,
+}: {
+  recipe: UseQueryResult<Recipe>;
+  closeFallback: LinkOptions;
+}) {
+  const { t } = useTranslation();
   return (
     <div className="flex min-h-screen flex-col bg-cook-bg leading-[1.4] text-cook-ink">
       {recipe.isPending ? (
@@ -32,13 +59,13 @@ export function CookingPage() {
             : t('common.loadError')}
         </p>
       ) : (
-        <CookingContent key={recipe.data.id} recipe={recipe.data} />
+        <CookingContent key={recipe.data.id} recipe={recipe.data} closeFallback={closeFallback} />
       )}
     </div>
   );
 }
 
-function CookingContent({ recipe }: { recipe: Recipe }) {
+function CookingContent({ recipe, closeFallback }: { recipe: Recipe; closeFallback: LinkOptions }) {
   const { t } = useTranslation();
   const formatMinutes = useFormatMinutes();
   const awake = useWakeLock();
@@ -68,7 +95,7 @@ function CookingContent({ recipe }: { recipe: Recipe }) {
     <>
       <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-cook-line px-4 py-4.5 sm:px-8">
         <BackLink
-          fallback={{ to: '/recipes/$recipeId', params: { recipeId: recipe.id } }}
+          fallback={closeFallback}
           aria-label={t('cooking.close')}
           className="grid size-13 shrink-0 place-items-center rounded-full bg-cook-raised text-cook-ink hover:text-accent-strong"
         >

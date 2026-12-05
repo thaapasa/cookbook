@@ -29,8 +29,8 @@ async function createRecipe(recipe: unknown, revisionNote?: string): Promise<str
   return id;
 }
 
-async function getJson(path: string): Promise<unknown> {
-  const res = await request(path);
+async function getJson(path: string, opts = { cookie }): Promise<unknown> {
+  const res = await request(path, opts);
   expect(res.status).toBe(200);
   return res.json();
 }
@@ -59,18 +59,14 @@ function uploadPhoto(id: string, data: Blob, from = origin, illustration?: strin
 }
 
 describe('authorization', () => {
-  it('allows reading without a session', async () => {
-    const id = await createRecipe({ title: 'Pulla' });
-    expect((await request('/api/app/recipes')).status).toBe(200);
-    expect((await request(`/api/app/recipes/${id}`)).status).toBe(200);
-    expect((await request('/api/app/tags')).status).toBe(200);
-  });
-
-  it('requires a session for every change', async () => {
+  it('requires a session for every request', async () => {
     const id = await createRecipe({ title: 'Pulla' });
     const recipe = { recipe: { title: 'X' } };
     const note = { text: 'X' };
-    const changes = [
+    const requests = [
+      request('/api/app/recipes'),
+      request(`/api/app/recipes/${id}`),
+      request('/api/app/tags'),
       request('/api/app/recipes', { method: 'POST', json: recipe }),
       request(`/api/app/recipes/${id}`, { method: 'PUT', json: recipe }),
       request(`/api/app/recipes/${id}`, { method: 'DELETE' }),
@@ -79,13 +75,17 @@ describe('authorization', () => {
       request(`/api/app/recipes/${id}/notes`, { method: 'POST', json: note }),
       request(`/api/app/recipes/${id}/notes/${missingId}`, { method: 'PUT', json: note }),
       request(`/api/app/recipes/${id}/notes/${missingId}`, { method: 'DELETE' }),
+      request(`/api/app/recipes/${id}/share`),
+      request(`/api/app/recipes/${id}/share`, { method: 'POST' }),
+      request(`/api/app/recipes/${id}/share`, { method: 'DELETE' }),
     ];
-    for (const res of await Promise.all(changes)) {
+    for (const res of await Promise.all(requests)) {
       expect(res.status).toBe(401);
     }
   });
 
-  it('rejects a change with an unknown session', async () => {
+  it('rejects a request with an unknown session', async () => {
+    expect((await request('/api/app/recipes', { cookie: 'session=forged' })).status).toBe(401);
     const res = await request('/api/app/recipes', {
       method: 'POST',
       cookie: 'session=forged',
@@ -144,12 +144,12 @@ describe('input validation', () => {
   });
 
   it('rejects an invalid id', async () => {
-    expect((await request('/api/app/recipes/123')).status).toBe(400);
+    expect((await request('/api/app/recipes/123', { cookie })).status).toBe(400);
   });
 
   it('rejects an invalid page', async () => {
-    expect((await request('/api/app/recipes?page=0')).status).toBe(400);
-    expect((await request('/api/app/recipes?page=x')).status).toBe(400);
+    expect((await request('/api/app/recipes?page=0', { cookie })).status).toBe(400);
+    expect((await request('/api/app/recipes?page=x', { cookie })).status).toBe(400);
   });
 
   it('requires note text', async () => {
@@ -160,6 +160,10 @@ describe('input validation', () => {
       json: { text: ' ' },
     });
     expect(res.status).toBe(400);
+  });
+
+  it('rejects an invalid share token', async () => {
+    expect((await request('/api/app/shared/short')).status).toBe(400);
   });
 
   it('rejects a photo that is not an image', async () => {
@@ -257,19 +261,8 @@ describe('recipes', () => {
     ]);
   });
 
-  it('shows the untested mark only to logged-in users', async () => {
-    const id = await createRecipe({ title: 'Pulla', untested: true });
-    const loggedIn = async (path: string): Promise<unknown> =>
-      (await request(path, { cookie })).json();
-
-    expect(await loggedIn(`/api/app/recipes/${id}`)).toMatchObject({ untested: true });
-    expect(await loggedIn('/api/app/recipes')).toMatchObject({ recipes: [{ untested: true }] });
-    expect(await getJson(`/api/app/recipes/${id}`)).toMatchObject({ untested: false });
-    expect(await getJson('/api/app/recipes')).toMatchObject({ recipes: [{ untested: false }] });
-  });
-
   it('returns 404 for a missing recipe', async () => {
-    expect((await request(`/api/app/recipes/${missingId}`)).status).toBe(404);
+    expect((await request(`/api/app/recipes/${missingId}`, { cookie })).status).toBe(404);
     const res = await request(`/api/app/recipes/${missingId}`, {
       method: 'PUT',
       cookie,
@@ -286,7 +279,7 @@ describe('recipes', () => {
     expect((await request(`/api/app/recipes/${id}`, { method: 'DELETE', cookie })).status).toBe(
       204,
     );
-    expect((await request(`/api/app/recipes/${id}`)).status).toBe(404);
+    expect((await request(`/api/app/recipes/${id}`, { cookie })).status).toBe(404);
     for (const url of urls) expect((await app.request(url)).status).toBe(404);
     expect((await request(`/api/app/recipes/${id}`, { method: 'DELETE', cookie })).status).toBe(
       404,
@@ -383,5 +376,69 @@ describe('recipes', () => {
       .toBuffer();
     expect(png.length).toBeGreaterThan(1024 * 1024);
     expect((await uploadPhoto(id, new Blob([new Uint8Array(png)]))).status).toBe(200);
+  });
+});
+
+describe('sharing', () => {
+  const share = (id: string, method = 'GET') =>
+    request(`/api/app/recipes/${id}/share`, { method, cookie });
+
+  async function shareToken(id: string): Promise<string> {
+    const res = await share(id, 'POST');
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { token: string }).token;
+  }
+
+  it('shows a shared recipe without a login', async () => {
+    const id = await createRecipe({ title: 'Pulla' });
+    expect(await (await share(id)).json()).toEqual({ token: null });
+
+    const token = await shareToken(id);
+    expect(await (await share(id)).json()).toEqual({ token });
+    expect(await getJson(`/api/app/shared/${token}`, { cookie: '' })).toMatchObject({
+      id,
+      title: 'Pulla',
+    });
+  });
+
+  it('keeps the same link when the recipe is shared again', async () => {
+    const id = await createRecipe({ title: 'Pulla' });
+    const token = await shareToken(id);
+    expect(await shareToken(id)).toBe(token);
+  });
+
+  it('hides the untested mark of a shared recipe', async () => {
+    const id = await createRecipe({ title: 'Pulla', untested: true });
+    const token = await shareToken(id);
+    expect(await getJson(`/api/app/recipes/${id}`)).toMatchObject({ untested: true });
+    expect(await getJson(`/api/app/shared/${token}`, { cookie: '' })).toMatchObject({
+      untested: false,
+    });
+  });
+
+  it('ends the link when the sharing stops', async () => {
+    const id = await createRecipe({ title: 'Pulla' });
+    const token = await shareToken(id);
+    expect((await share(id, 'DELETE')).status).toBe(204);
+    expect((await request(`/api/app/shared/${token}`)).status).toBe(404);
+    expect(await (await share(id)).json()).toEqual({ token: null });
+
+    const newToken = await shareToken(id);
+    expect(newToken).not.toBe(token);
+    expect((await request(`/api/app/shared/${newToken}`)).status).toBe(200);
+  });
+
+  it('tells search engines not to index the shared recipe', async () => {
+    const id = await createRecipe({ title: 'Pulla' });
+    const res = await request(`/api/app/shared/${await shareToken(id)}`);
+    expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect((await request('/')).headers.get('x-robots-tag')).toBe('noindex, nofollow');
+  });
+
+  it('returns 404 for a missing recipe or an unknown link', async () => {
+    expect((await share(missingId)).status).toBe(404);
+    expect((await share(missingId, 'POST')).status).toBe(404);
+    expect((await share(missingId, 'DELETE')).status).toBe(404);
+    expect((await request(`/api/app/shared/${'x'.repeat(43)}`)).status).toBe(404);
   });
 });

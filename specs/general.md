@@ -25,7 +25,10 @@ The requirements and the decisions that apply to the whole app.
 
 ## Security
 
-- [x] Anyone can browse and view recipes without authentication.
+- [x] Every page and API call requires a login. The only exception is the shared link of a recipe,
+      which shows that recipe to anyone with the link, as the [recipe page](recipe-page.md#sharing)
+      describes.
+- [x] Search engines are told not to index any page or file of the app.
 - [x] All actions that modify data require authentication. This includes creating, editing, and
       deleting recipes, uploading photos, and restoring revisions.
 - [x] Users log in with a username and password. A user can't log in without the password.

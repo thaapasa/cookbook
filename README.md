@@ -12,6 +12,9 @@ The app has two kinds of users:
   use oat cream instead of regular cream or to scale a recipe to 6 servings. Claude also reads the
   ingredients of the planned dishes to build a weekly shopping list.
 
+Only logged-in users can use the app. A user can share a recipe with a link, which shows that recipe
+to anyone who has the link.
+
 The user interface supports i18n. At the start, Finnish is the only language.
 
 The rest of the documentation:

@@ -20,3 +20,15 @@ Shows a single recipe.
 - [x] The back link names the page it returns to, such as the recipe list or the week plan.
 - [x] When a logged-in user views a recipe that is marked as not yet tried, the photo shows the same
       ribbon as the card in the [recipe list](recipe-list.md).
+
+## Sharing
+
+- [x] User can create a link that shows the recipe to anyone who has it, without a login.
+- [x] A recipe has at most one link. Sharing it again shows the same link.
+- [x] User can copy the link. Where the browser has a share sheet, such as on the iPad, the user can
+      also share the link through it.
+- [x] User can stop sharing the recipe, after which the link no longer works. Sharing it again
+      creates a new link.
+- [x] The shared page shows the recipe and its notes, like the recipe page. It doesn't show the
+      untested mark, and it has no links to the rest of the app and no actions that change data.
+- [x] The [cooking view](cooking-view.md) opens from the shared page.

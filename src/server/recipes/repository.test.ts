@@ -10,11 +10,15 @@ import {
   deleteRecipe,
   getIngredients,
   getRecipe,
+  getSharedRecipe,
+  getShareToken,
   listIngredientNames,
   listRecipes,
   listTags,
   setPhotoIllustration,
   setPhotoPath,
+  shareRecipe,
+  unshareRecipe,
   updateNote,
   updateRecipe,
 } from './repository.ts';
@@ -256,6 +260,54 @@ describe('deleteRecipe', () => {
 
   it('returns undefined for a missing recipe', async () => {
     expect(await deleteRecipe(missingId)).toBeUndefined();
+  });
+});
+
+describe('sharing', () => {
+  it('shares a recipe and finds it by the token', async () => {
+    const id = await addRecipe(author, { title: 'Pulla' });
+    expect(await getShareToken(id)).toBeNull();
+
+    expect(await shareRecipe(id, 'token-a')).toBe('token-a');
+    expect(await getShareToken(id)).toBe('token-a');
+    expect(await getSharedRecipe('token-a')).toMatchObject({ id, title: 'Pulla' });
+  });
+
+  it('keeps the token when the recipe is shared again', async () => {
+    const id = await addRecipe(author, { title: 'Pulla' });
+    await shareRecipe(id, 'token-a');
+    expect(await shareRecipe(id, 'token-b')).toBe('token-a');
+    expect(await getSharedRecipe('token-b')).toBeNull();
+  });
+
+  it('ends the share, and a new share gets a new token', async () => {
+    const id = await addRecipe(author, { title: 'Pulla' });
+    await shareRecipe(id, 'token-a');
+    expect(await unshareRecipe(id)).toBe(true);
+    expect(await getShareToken(id)).toBeNull();
+    expect(await getSharedRecipe('token-a')).toBeNull();
+
+    expect(await shareRecipe(id, 'token-b')).toBe('token-b');
+  });
+
+  it('does not change the version of the recipe', async () => {
+    const id = await addRecipe(author, { title: 'Pulla' });
+    await shareRecipe(id, 'token-a');
+    await unshareRecipe(id);
+    expect(await getRecipe(id)).toMatchObject({ version: 1 });
+  });
+
+  it('ends the link when the recipe is deleted', async () => {
+    const id = await addRecipe(author, { title: 'Pulla' });
+    await shareRecipe(id, 'token-a');
+    await deleteRecipe(id);
+    expect(await getSharedRecipe('token-a')).toBeNull();
+  });
+
+  it('reports a missing recipe', async () => {
+    expect(await getShareToken(missingId)).toBeUndefined();
+    expect(await shareRecipe(missingId, 'token-a')).toBeNull();
+    expect(await unshareRecipe(missingId)).toBe(false);
   });
 });
 
