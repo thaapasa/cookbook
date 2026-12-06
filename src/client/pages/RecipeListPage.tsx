@@ -15,8 +15,7 @@ import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
 import { useDragSource } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
 import { headerSearchMedia, useMediaQuery } from '../media.ts';
-import { usePanelState } from '../week/panel-state.ts';
-import { type PanelDropSource, WeekPanel } from '../week/WeekPanel.tsx';
+import { useWeekPanel } from '../week/WeekPanelArea.tsx';
 
 const route = getRouteApi('/_main/');
 
@@ -38,21 +37,20 @@ function RecipeList() {
   });
   const allTags = useQuery(tagsQuery).data ?? [];
   const headerSearch = useMediaQuery(headerSearchMedia);
-  // Phones have no room for the week panel beside the list.
-  const showPanel = headerSearch;
-  const panel = usePanelState();
-  const panelOpen = showPanel && panel.open;
   const listRef = useRef<HTMLUListElement>(null);
-  const keepTopCard = useKeepTopCard(listRef, panelOpen);
-  const dropSource: PanelDropSource = {
-    type: recipeDragType,
-    toEntry: (id) => {
-      const recipe = list.data?.recipes.find((r) => r.id === id);
-      return recipe && { text: recipe.title, recipeId: recipe.id };
+  const keepTopCard = useKeepTopCard(listRef);
+  const { open: panelOpen } = useWeekPanel({
+    source: {
+      type: recipeDragType,
+      toEntry: (id) => {
+        const recipe = list.data?.recipes.find((r) => r.id === id);
+        return recipe && { text: recipe.title, recipeId: recipe.id };
+      },
+      hint: t('weekPanel.recipeHint'),
+      touchHint: t('weekPanel.recipeTouchHint'),
     },
-    hint: t('weekPanel.hint'),
-    touchHint: t('weekPanel.touchHint'),
-  };
+    beforeToggle: keepTopCard,
+  });
 
   const setSearch = (next: { q?: string; tags?: string[] }) =>
     void navigate({
@@ -65,101 +63,87 @@ function RecipeList() {
   };
 
   return (
-    <div className="flex items-start">
-      <main className="mx-auto flex min-w-0 max-w-290 flex-1 flex-col gap-7 px-4 pt-8 pb-16 sm:px-6 sm:pt-10 md:pt-6">
-        <h1 className="sr-only">{t('app.recipes')}</h1>
-        {/* The tags wrap below the search field unless they get at least 23rem beside it. */}
-        <div className="flex flex-wrap items-start gap-5">
-          {!headerSearch && (
-            <div className="min-w-0 flex-[0_1_40rem]">
-              <RecipeSearchField
-                value={q}
-                matches={list.data?.recipes ?? []}
-                onChange={(value) => setSearch({ q: value || undefined })}
-              />
+    <main className="mx-auto flex max-w-290 flex-col gap-7 px-4 pt-8 pb-16 sm:px-6 sm:pt-10 md:pt-6">
+      <h1 className="sr-only">{t('app.recipes')}</h1>
+      {/* The tags wrap below the search field unless they get at least 23rem beside it. */}
+      <div className="flex flex-wrap items-start gap-5">
+        {!headerSearch && (
+          <div className="min-w-0 flex-[0_1_40rem]">
+            <RecipeSearchField
+              value={q}
+              matches={list.data?.recipes ?? []}
+              onChange={(value) => setSearch({ q: value || undefined })}
+            />
+          </div>
+        )}
+        <div
+          role="group"
+          aria-label={t('list.filterByTag')}
+          className="flex flex-[1_1_23rem] flex-wrap gap-2"
+        >
+          {allTags.map((tag) => (
+            <ToggleButton
+              key={tag.name}
+              isSelected={tags.includes(tag.name)}
+              onChange={() => toggleTag(tag.name)}
+              className="min-h-10 cursor-pointer rounded-full border border-field bg-card px-4 text-[15px] font-medium outline-accent data-selected:border-ink data-selected:bg-ink data-selected:text-on-ink"
+            >
+              {tag.name}
+            </ToggleButton>
+          ))}
+          {(tags.length > 0 || q) && (
+            <Button
+              onPress={() => setSearch({ q: undefined, tags: undefined })}
+              className="min-h-10 cursor-pointer px-3 text-sm font-semibold text-accent-strong underline"
+            >
+              {t('list.clear')}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {list.isPending ? (
+        <p className="text-muted">{t('common.loading')}</p>
+      ) : list.isError ? (
+        <p className="text-accent-strong">{t('common.loadError')}</p>
+      ) : (
+        <>
+          <p className="text-[15px] text-muted">{t('list.count', { count: list.data.total })}</p>
+          {list.data.recipes.length ? (
+            // Narrower cards beside the week panel keep three columns on a laptop screen.
+            <ul
+              ref={listRef}
+              className={`grid gap-x-6 gap-y-7 ${
+                panelOpen
+                  ? 'grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))]'
+                  : 'grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]'
+              }`}
+            >
+              {list.data.recipes.map((recipe) => (
+                <li key={recipe.id} data-recipe-id={recipe.id} className="flex">
+                  <RecipeCard recipe={recipe} draggable={panelOpen} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col items-center gap-2 rounded-[18px] border border-dashed border-field px-6 py-16 text-center">
+              <p className="font-display text-[22px] font-bold">{t('list.noResults')}</p>
+              <p className="text-muted">{t('list.noResultsHint')}</p>
             </div>
           )}
-          <div
-            role="group"
-            aria-label={t('list.filterByTag')}
-            className="flex flex-[1_1_23rem] flex-wrap gap-2"
-          >
-            {allTags.map((tag) => (
-              <ToggleButton
-                key={tag.name}
-                isSelected={tags.includes(tag.name)}
-                onChange={() => toggleTag(tag.name)}
-                className="min-h-10 cursor-pointer rounded-full border border-field bg-card px-4 text-[15px] font-medium outline-accent data-selected:border-ink data-selected:bg-ink data-selected:text-on-ink"
-              >
-                {tag.name}
-              </ToggleButton>
-            ))}
-            {(tags.length > 0 || q) && (
-              <Button
-                onPress={() => setSearch({ q: undefined, tags: undefined })}
-                className="min-h-10 cursor-pointer px-3 text-sm font-semibold text-accent-strong underline"
-              >
-                {t('list.clear')}
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {list.isPending ? (
-          <p className="text-muted">{t('common.loading')}</p>
-        ) : list.isError ? (
-          <p className="text-accent-strong">{t('common.loadError')}</p>
-        ) : (
-          <>
-            <p className="text-[15px] text-muted">{t('list.count', { count: list.data.total })}</p>
-            {list.data.recipes.length ? (
-              // Narrower cards beside the week panel keep three columns on a laptop screen.
-              <ul
-                ref={listRef}
-                className={`grid gap-x-6 gap-y-7 ${
-                  panelOpen
-                    ? 'grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))]'
-                    : 'grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]'
-                }`}
-              >
-                {list.data.recipes.map((recipe) => (
-                  <li key={recipe.id} data-recipe-id={recipe.id} className="flex">
-                    <RecipeCard recipe={recipe} draggable={panelOpen} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="flex flex-col items-center gap-2 rounded-[18px] border border-dashed border-field px-6 py-16 text-center">
-                <p className="font-display text-[22px] font-bold">{t('list.noResults')}</p>
-                <p className="text-muted">{t('list.noResultsHint')}</p>
-              </div>
-            )}
-          </>
-        )}
-        <BackToTop besidePanel={panelOpen} />
-      </main>
-      {showPanel && (
-        <WeekPanel
-          panel={{
-            ...panel,
-            update: (next) => {
-              keepTopCard();
-              panel.update(next);
-            },
-          }}
-          source={dropSource}
-        />
+        </>
       )}
-    </div>
+      <BackToTop besidePanel={panelOpen} />
+    </main>
   );
 }
 
 /**
  * Keeps the top card of the list in place when the panel opens or closes and the grid
- * changes its columns. Call the returned function just before the change. At the top of
- * the page, the page stays at the top.
+ * changes its columns. Call the returned function just before the change. The next
+ * render moves the card back. At the top of the page, the page stays at the top.
  */
-function useKeepTopCard(listRef: RefObject<HTMLUListElement | null>, panelOpen: boolean) {
+function useKeepTopCard(listRef: RefObject<HTMLUListElement | null>) {
   const anchor = useRef<{ id: string; top: number } | null>(null);
 
   useLayoutEffect(() => {
@@ -168,7 +152,7 @@ function useKeepTopCard(listRef: RefObject<HTMLUListElement | null>, panelOpen: 
     const card = saved && listRef.current?.querySelector(`[data-recipe-id="${saved.id}"]`);
     // Relative to where the card is now, in case the browser's own scroll anchoring moved it.
     if (card) window.scrollBy(0, card.getBoundingClientRect().top - saved.top);
-  }, [listRef, panelOpen]);
+  });
 
   return () => {
     anchor.current = null;

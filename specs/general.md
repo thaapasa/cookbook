@@ -83,6 +83,18 @@ version that saved them.
 - [ ] Tests cover the upgrades of the saved data, because a bug there breaks the data that users
       have saved.
 
+## Simplicity
+
+Where no requirement says otherwise, the app does the simplest thing that works. This applies to the
+UI and to the code.
+
+- One rule covers all cases, without exceptions for odd uses. For example, every drag from a page to
+  the week panel copies the entry. A drag that a user would rarely make copies too, even when a move
+  would fit it better.
+- The app lets the user make odd choices and doesn't guard against them.
+- Plans and reviews don't suggest extra controls, special cases, or guards that no requirement asks
+  for.
+
 ## Not required
 
 The users who matter are the family and the agents that the family uses, so the app gets little

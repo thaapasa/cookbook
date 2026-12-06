@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { addDays, weekDates, type WeekPlanEntry } from '../../shared/week-plan.ts';
@@ -15,8 +16,11 @@ import {
 } from '../components/icons.tsx';
 import { RecipeThumb } from '../components/RecipePhoto.tsx';
 import { RequireUser } from '../components/RequireUser.tsx';
+import { useDragSource } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
 import { currentWeekStart, today, useFormatDay } from '../week/dates.ts';
+import { useWeekEntrySource, weekEntryDragType, weekEntryKey } from '../week/entry-drag.ts';
+import { useWeekPanel } from '../week/WeekPanelArea.tsx';
 import { WeekTabs } from '../week/WeekTabs.tsx';
 
 const route = getRouteApi('/_main/week/$start');
@@ -36,6 +40,8 @@ function WeekView() {
   const backState = useBackState();
   const todayDate = today();
   const end = addDays(start, 6);
+  const source = useWeekEntrySource(t('weekPanel.entryHint'), t('weekPanel.entryTouchHint'));
+  const panel = useWeekPanel({ source });
 
   return (
     <main className="mx-auto flex max-w-290 flex-col gap-4 px-4 pt-5 pb-12 sm:gap-7 sm:px-6 sm:pt-6 sm:pb-18">
@@ -63,9 +69,11 @@ function WeekView() {
           {weekDates(start).map((date) => (
             <DayRow
               key={date}
+              start={start}
               date={date}
               isToday={date === todayDate}
               entries={plan.data.filter((e) => e.date === date)}
+              draggable={panel.open}
             />
           ))}
         </ol>
@@ -138,19 +146,26 @@ function WeekNav({ start, className = '' }: { start: string; className?: string 
   );
 }
 
-function DayRow(props: { date: string; isToday: boolean; entries: WeekPlanEntry[] }) {
-  const { date, isToday, entries } = props;
+function DayRow(props: {
+  start: string;
+  date: string;
+  isToday: boolean;
+  entries: WeekPlanEntry[];
+  /** Whether the entries can be dragged. Only an open week panel takes them. */
+  draggable: boolean;
+}) {
+  const { start, date, isToday, entries, draggable } = props;
   const { t } = useTranslation();
   const format = useFormatDay();
 
   return (
     <li
       aria-current={isToday ? 'date' : undefined}
-      className={`grid gap-x-6 gap-y-2.5 rounded-[18px] border bg-card px-4 py-3.5 sm:grid-cols-[minmax(130px,200px)_minmax(0,1fr)] sm:items-start sm:rounded-[20px] sm:px-5.5 sm:py-4.5 ${
+      className={`grid gap-x-6 gap-y-2.5 rounded-[18px] border bg-card px-4 py-3.5 @2xl:grid-cols-[minmax(130px,200px)_minmax(0,1fr)] @2xl:items-start sm:rounded-[20px] sm:px-5.5 sm:py-4.5 ${
         isToday ? 'border-today-line' : 'border-line-soft'
       }`}
     >
-      <div className="flex items-baseline gap-2 sm:flex-col sm:items-start sm:gap-1">
+      <div className="flex items-baseline gap-2 @2xl:flex-col @2xl:items-start @2xl:gap-1">
         <h2 className="font-display text-lg font-bold tracking-[-0.01em] sm:text-xl">
           {format.weekday(date)}
         </h2>
@@ -158,14 +173,16 @@ function DayRow(props: { date: string; isToday: boolean; entries: WeekPlanEntry[
           {format.dayMonth(date)}
         </span>
         {isToday && (
-          <span className="rounded-full bg-danger-soft px-2.25 py-px text-xs font-semibold text-today-ink max-sm:ml-auto sm:mt-0.5 sm:text-[13px]">
+          <span className="rounded-full bg-danger-soft px-2.25 py-px text-xs font-semibold text-today-ink @max-2xl:ml-auto @2xl:mt-0.5 sm:text-[13px]">
             {t('week.today')}
           </span>
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-2.5 sm:gap-3">
         {entries.length ? (
-          entries.map((entry) => <EntryItem key={entry.id} entry={entry} />)
+          entries.map((entry) => (
+            <EntryItem key={entry.id} start={start} entry={entry} draggable={draggable} />
+          ))
         ) : (
           <span className="text-[15px] text-faint italic sm:py-3.5 sm:text-base">
             {t('week.noEntries')}
@@ -180,10 +197,25 @@ const entryGrid =
   'grid grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-3 sm:grid-cols-[56px_minmax(0,1fr)_auto] sm:gap-3.5';
 const thumbClass = 'size-11 rounded-[10px] sm:size-14 sm:rounded-xl';
 
-function EntryItem({ entry }: { entry: WeekPlanEntry }) {
+/** An entry that the user can drag to the week panel. */
+function EntryItem(props: { start: string; entry: WeekPlanEntry; draggable: boolean }) {
+  const { start, entry, draggable } = props;
   const { t } = useTranslation();
   const backState = useBackState('recipe.weekPlan');
   const formatMinutes = useFormatMinutes();
+  const [dragging, setDragging] = useState(false);
+  const drag = useDragSource({
+    type: weekEntryDragType,
+    itemKey: weekEntryKey(start, entry.id),
+    // A swipe over the week must still scroll the page.
+    longPress: true,
+    disabled: !draggable,
+    onDraggingChange: setDragging,
+  });
+  // The background shows in the dragged copy.
+  const className = `${entryGrid} rounded-xl bg-card ${
+    draggable ? 'cursor-grab select-none [-webkit-touch-callout:none]' : ''
+  } ${dragging ? 'opacity-40' : ''}`;
   const { recipe } = entry;
   const note = entry.note && (
     <span className="text-sm leading-[1.4] text-muted sm:text-[15px]">{entry.note}</span>
@@ -191,7 +223,7 @@ function EntryItem({ entry }: { entry: WeekPlanEntry }) {
 
   if (!recipe) {
     return (
-      <div className={entryGrid}>
+      <div {...drag} className={className}>
         <span
           aria-hidden="true"
           className={`${thumbClass} grid place-items-center border-[1.5px] border-dashed border-dashed-line text-faint`}
@@ -213,7 +245,7 @@ function EntryItem({ entry }: { entry: WeekPlanEntry }) {
     state: backState,
   } as const;
   return (
-    <div className={entryGrid}>
+    <div {...drag} className={className}>
       <Link {...link} tabIndex={-1} aria-hidden="true">
         <RecipeThumb recipeId={recipe.id} photo={recipe.photo} className={thumbClass} />
       </Link>

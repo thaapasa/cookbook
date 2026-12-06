@@ -4,6 +4,7 @@ import {
   createRouter,
   Outlet,
   redirect,
+  useMatches,
 } from '@tanstack/react-router';
 import { z } from 'zod';
 
@@ -22,6 +23,7 @@ import { WeekPage } from './pages/WeekPage.tsx';
 import { WeekStreamPage } from './pages/WeekStreamPage.tsx';
 import { queryClient } from './query-client.ts';
 import { currentWeekStart, normalizeWeekStart } from './week/dates.ts';
+import { WeekPanelArea } from './week/WeekPanelArea.tsx';
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -41,13 +43,26 @@ const mainRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: '_main',
   validateSearch: MainSearch,
-  component: () => (
+  component: MainLayout,
+});
+
+/**
+ * The header, and below it the page with the week panel on its right. The panel stays
+ * mounted while the user moves between the pages that show it.
+ */
+function MainLayout() {
+  const weekPanel = useMatches({
+    select: (matches) => matches.some((m) => m.staticData.weekPanel),
+  });
+  return (
     <>
       <AppHeader />
-      <Outlet />
+      <WeekPanelArea show={weekPanel}>
+        <Outlet />
+      </WeekPanelArea>
     </>
-  ),
-});
+  );
+}
 
 const RecipeListSearch = z.object({
   tags: z.array(z.string()).optional().catch(undefined),
@@ -56,6 +71,7 @@ const RecipeListSearch = z.object({
 const recipeListRoute = createRoute({
   getParentRoute: () => mainRoute,
   path: '/',
+  staticData: { weekPanel: true },
   validateSearch: RecipeListSearch,
   loaderDeps: ({ search }) => ({ q: search.q, tags: search.tags }),
   // Opening the page waits for the list, so that the router can restore the scroll
@@ -74,6 +90,7 @@ const recipeListRoute = createRoute({
 const recipeRoute = createRoute({
   getParentRoute: () => mainRoute,
   path: '/recipes/$recipeId',
+  staticData: { weekPanel: true },
   validateSearch: ExternalSearch,
   component: RecipePage,
 });
@@ -156,6 +173,7 @@ function checkWeekStart(to: '/week/$start' | '/week/$start/edit') {
 const weekViewRoute = createRoute({
   getParentRoute: () => mainRoute,
   path: '/week/$start',
+  staticData: { weekPanel: true },
   beforeLoad: checkWeekStart('/week/$start'),
   component: WeekPage,
 });
@@ -163,6 +181,7 @@ const weekViewRoute = createRoute({
 const weekStreamRoute = createRoute({
   getParentRoute: () => mainRoute,
   path: '/week/stream',
+  staticData: { weekPanel: true },
   component: WeekStreamPage,
 });
 
@@ -197,6 +216,10 @@ export const router = createRouter({
 declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router;
+  }
+  interface StaticDataRouteOption {
+    /** The page shows the week panel beside it. */
+    weekPanel?: boolean;
   }
 }
 

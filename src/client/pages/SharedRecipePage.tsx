@@ -35,19 +35,22 @@ export function SharedRecipePage() {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex max-w-290 flex-col gap-8 px-4 pt-4 pb-18 sm:px-6 sm:pt-6">
-        {recipe.isPending ? (
-          <p className="text-muted">{t('common.loading')}</p>
-        ) : recipe.isError ? (
-          <p className="font-display text-2xl font-bold">
-            {recipe.error instanceof ApiError && recipe.error.status === 404
-              ? t('recipe.notFound')
-              : t('common.loadError')}
-          </p>
-        ) : (
-          <RecipeContent recipe={recipe.data} shareToken={token} />
-        )}
-      </main>
+      {/* The recipe lays itself out by the width of this container, like beside the week panel. */}
+      <div className="@container">
+        <main className="mx-auto flex max-w-290 flex-col gap-8 px-4 pt-4 pb-18 sm:px-6 sm:pt-6">
+          {recipe.isPending ? (
+            <p className="text-muted">{t('common.loading')}</p>
+          ) : recipe.isError ? (
+            <p className="font-display text-2xl font-bold">
+              {recipe.error instanceof ApiError && recipe.error.status === 404
+                ? t('recipe.notFound')
+                : t('common.loadError')}
+            </p>
+          ) : (
+            <RecipeContent recipe={recipe.data} shareToken={token} />
+          )}
+        </main>
+      </div>
     </>
   );
 }

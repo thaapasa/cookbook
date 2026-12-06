@@ -58,10 +58,18 @@ into weeks changes.
 
 ## Week panel
 
-A panel on the side of a page, where the user plans a week by dragging items from the page to the
-days. The [recipe list](recipe-list.md#week-panel) and the [week stream](#week-stream) show it.
+A panel on the right side of the app, where the user plans a week. The panel is part of the app
+layout, not of a single page, so the plan stays at hand while the user browses recipes or reads one.
+On the [recipe list](recipe-list.md#week-panel), the [week stream](#week-stream), the week view, and
+the week edit view, the user can also drag items from the page to the days.
 
 - [x] The panel is available only to logged-in users on desktops and tablets. Phones don't show it.
+- [x] The panel shows on the recipe list, the [recipe page](recipe-page.md), the week view, the week
+      stream, and the week edit view. It doesn't show on the [cooking view](cooking-view.md), the
+      [editor](editor.md), the [profile page](profile.md), the login page, or the
+      [shared pages](recipe-page.md#sharing) of a recipe.
+- [x] Moving from one page to another doesn't reload the panel or change whether it's open or which
+      week it shows.
 - [x] A handle on the right edge of the page opens the panel. Clicking or dragging the handle opens
       and closes the panel.
 - [x] The panel shows one week of the plan, with all seven days. It opens on next week. Arrows move
@@ -82,8 +90,19 @@ days. The [recipe list](recipe-list.md#week-panel) and the [week stream](#week-s
 - [x] A link in the panel opens the edit view of the week.
 - [x] The browser remembers whether the panel is open and which week it shows. After a day without
       use, the panel starts closed and on next week again.
-- [x] The recipe list and the week stream share the remembered panel state, so the panel looks the
-      same on both pages.
+- [x] All pages that show the panel share the remembered panel state.
+
+### Dragging between the panel and the week pages
+
+When the user drags an entry between the panel and a week page, the new entry has the same text and
+recipe link, without the note, as when dragging from the [week stream](#planning). The original
+entry stays where it is. A drag always copies, also when the panel and the edit view show the same
+week.
+
+- [x] User can drag an entry from the week view to a day in the panel.
+- [x] In the week edit view, the user can drag an entry from the edited week to a day in the panel,
+      and from the panel to a day of the edited week. This way the user can browse earlier weeks in
+      the panel and copy meals from them.
 
 ## Week stream
 
@@ -139,3 +158,14 @@ household has eaten before. The user scrolls the weeks sideways and drags meals 
       is.
 - [x] User can drag entries without a recipe link too.
 - [x] Changes made in the week panel show in the stream at once.
+
+## Not required
+
+These follow the [simplicity rule](general.md#simplicity).
+
+- The panel has no button for adding an entry to a day that has entries. The panel stays clean and
+  compact. To add one, the user adds it to an empty day and drags it to the right day.
+- The user can't drag entries from the panel to the week view, because the week view is for reading
+  only.
+- A drag between the panel and the week edit view doesn't move an entry, even within one week. It
+  copies, like the other drags between a page and the panel.

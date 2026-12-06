@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link, Navigate, useElementScrollRestoration } from '@tanstack/react-router';
 import { type Ref, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,12 +12,11 @@ import { RequireUser } from '../components/RequireUser.tsx';
 import { useDragSource } from '../editor/sortable.tsx';
 import { headerSearchMedia, useMediaQuery } from '../media.ts';
 import { today, useFormatDay, useWeekTitle } from '../week/dates.ts';
-import { usePanelState } from '../week/panel-state.ts';
+import { useWeekEntrySource, weekEntryDragType, weekEntryKey } from '../week/entry-drag.ts';
 import { useWeekStream } from '../week/useWeekStream.ts';
-import { type PanelDropSource, WeekPanel } from '../week/WeekPanel.tsx';
+import { useWeekPanel } from '../week/WeekPanelArea.tsx';
 import { WeekTabs } from '../week/WeekTabs.tsx';
 
-const streamEntryDragType = 'application/x-cookbook-week-stream-entry';
 const scrollRestorationId = 'week-stream';
 
 export function WeekStreamPage() {
@@ -33,24 +32,11 @@ export function WeekStreamPage() {
 
 function WeekStream() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const stream = useWeekStream();
-  const panel = usePanelState();
   const [showDays, setShowDays] = useState(true);
   const { weeks, current, hasOlder, loadOlder } = stream;
-
-  const dropSource: PanelDropSource = {
-    type: streamEntryDragType,
-    toEntry: (key) => {
-      const [start, id] = key.split(' ');
-      const entry = queryClient
-        .getQueryData(weekPlanQuery(start).queryKey)
-        ?.find((e) => e.id === id);
-      return entry && { text: entry.text, recipeId: entry.recipe?.id ?? null };
-    },
-    hint: t('weekStream.hint'),
-    touchHint: t('weekStream.touchHint'),
-  };
+  const source = useWeekEntrySource(t('weekPanel.entryHint'), t('weekPanel.entryTouchHint'));
+  const panel = useWeekPanel({ source });
 
   const stripRef = useRef<HTMLDivElement>(null);
   const currentWeekRef = useRef<HTMLElement>(null);
@@ -127,53 +113,50 @@ function WeekStream() {
   }, [showStrip]);
 
   return (
-    <div className="flex items-start">
-      <main className="flex min-w-0 flex-1 flex-col gap-5 pt-6">
-        <h1 className="sr-only">{t('weekTabs.stream')}</h1>
-        <div className="flex items-center gap-5 px-6">
-          <WeekTabs current="stream" />
-          <DaysSwitch on={showDays} onChange={setShowDays} />
+    <main className="flex flex-col gap-5 pt-6">
+      <h1 className="sr-only">{t('weekTabs.stream')}</h1>
+      <div className="flex items-center gap-5 px-6">
+        <WeekTabs current="stream" />
+        <DaysSwitch on={showDays} onChange={setShowDays} />
+      </div>
+      {stream.isPending ? (
+        <p className="px-6 text-muted">{t('common.loading')}</p>
+      ) : stream.isError ? (
+        <p className="px-6 text-accent-strong">{t('common.loadError')}</p>
+      ) : (
+        // Reversed, so that the browser counts the scroll position from the right edge, and
+        // older weeks added on the left don't move the weeks in view.
+        <div
+          ref={stripRef}
+          onScroll={() => {
+            checkOlder();
+            rememberCurrentWeek();
+          }}
+          data-scroll-restoration-id={scrollRestorationId}
+          className={`flex flex-row-reverse items-start gap-3.5 overflow-x-auto px-6 pt-1 pb-4.5 [scrollbar-width:thin] ${
+            placed ? '' : 'invisible'
+          }`}
+        >
+          <EndCard title={t('weekStream.noLater')} text={t('weekStream.noLaterHint')} />
+          {weeks.map((week) => (
+            <WeekColumn
+              key={week.start}
+              ref={week.start === current ? currentWeekRef : undefined}
+              start={week.start}
+              initial={week.entries}
+              current={current}
+              showDays={showDays}
+              draggable={panel.open}
+            />
+          ))}
+          {hasOlder ? (
+            <EndCard title={stream.olderFailed ? t('common.loadError') : t('common.loading')} />
+          ) : (
+            <EndCard title={t('weekStream.noEarlier')} />
+          )}
         </div>
-        {stream.isPending ? (
-          <p className="px-6 text-muted">{t('common.loading')}</p>
-        ) : stream.isError ? (
-          <p className="px-6 text-accent-strong">{t('common.loadError')}</p>
-        ) : (
-          // Reversed, so that the browser counts the scroll position from the right edge, and
-          // older weeks added on the left don't move the weeks in view.
-          <div
-            ref={stripRef}
-            onScroll={() => {
-              checkOlder();
-              rememberCurrentWeek();
-            }}
-            data-scroll-restoration-id={scrollRestorationId}
-            className={`flex flex-row-reverse items-start gap-3.5 overflow-x-auto px-6 pt-1 pb-4.5 [scrollbar-width:thin] ${
-              placed ? '' : 'invisible'
-            }`}
-          >
-            <EndCard title={t('weekStream.noLater')} text={t('weekStream.noLaterHint')} />
-            {weeks.map((week) => (
-              <WeekColumn
-                key={week.start}
-                ref={week.start === current ? currentWeekRef : undefined}
-                start={week.start}
-                initial={week.entries}
-                current={current}
-                showDays={showDays}
-                draggable={panel.open}
-              />
-            ))}
-            {hasOlder ? (
-              <EndCard title={stream.olderFailed ? t('common.loadError') : t('common.loading')} />
-            ) : (
-              <EndCard title={t('weekStream.noEarlier')} />
-            )}
-          </div>
-        )}
-      </main>
-      <WeekPanel panel={panel} source={dropSource} />
-    </div>
+      )}
+    </main>
   );
 }
 
@@ -325,8 +308,8 @@ function StreamEntry(props: { start: string; entry: WeekPlanEntry; draggable: bo
   const backState = useBackState('weekTabs.stream');
   const [dragging, setDragging] = useState(false);
   const drag = useDragSource({
-    type: streamEntryDragType,
-    itemKey: `${start} ${entry.id}`,
+    type: weekEntryDragType,
+    itemKey: weekEntryKey(start, entry.id),
     // A swipe over the weeks must still scroll them.
     longPress: true,
     disabled: !draggable,

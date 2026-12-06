@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 import { Button, Input, TextField } from 'react-aria-components';
@@ -16,35 +16,70 @@ import {
   DropIndicator,
   type DropPosition,
   focusHandle,
+  useActiveDragType,
   useDropTarget,
 } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
 import { AddEntryField } from '../week/AddEntryField.tsx';
 import { type EntryUpdate, useWeekPlanChanges } from '../week/changes.ts';
 import { useFormatDay } from '../week/dates.ts';
+import {
+  copyEntry,
+  findWeekEntry,
+  panelEntryDragType,
+  useWeekEntrySource,
+  weekEntryDragType,
+  weekEntryId,
+  weekEntryKey,
+} from '../week/entry-drag.ts';
 import { EntryMenu } from '../week/EntryMenu.tsx';
 import { WeekHistory } from '../week/WeekHistory.tsx';
+import { useWeekPanel, WeekPanelArea } from '../week/WeekPanelArea.tsx';
 
 const route = getRouteApi('/week/$start/edit');
-
-const dragType = 'application/x-cookbook-week-entry';
 
 export function WeekEditPage() {
   return (
     <RequireUser>
-      <WeekEditor />
+      <WeekEditHeader />
+      <WeekPanelArea show>
+        <WeekEditor />
+      </WeekPanelArea>
     </RequireUser>
+  );
+}
+
+function WeekEditHeader() {
+  const { t } = useTranslation();
+  const { start } = route.useParams();
+  const format = useFormatDay();
+  return (
+    <header className="border-b border-line">
+      <div className="mx-auto flex max-w-250 flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-6">
+        <BackLink
+          fallback={{ to: '/week/$start', params: { start } }}
+          className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted no-underline hover:text-accent-strong"
+        >
+          <ChevronLeftIcon />
+          {t('weekEdit.back')}
+        </BackLink>
+        <h1 className="font-display text-xl font-bold">{t('weekEdit.title')}</h1>
+        <span className="text-muted tabular-nums">{format.range(start, addDays(start, 6))}</span>
+      </div>
+    </header>
   );
 }
 
 function WeekEditor() {
   const { t } = useTranslation();
   const { start } = route.useParams();
+  const queryClient = useQueryClient();
   const plan = useQuery(weekPlanQuery(start));
   const changes = useWeekPlanChanges(start);
   const format = useFormatDay();
   const dates = weekDates(start);
   const entries = plan.data ?? [];
+  useWeekPanel({ source: useWeekEntrySource(t('weekPanel.editHint')) });
 
   const dayEntries = (date: string, without?: string) =>
     entries.filter((e) => e.date === date && e.id !== without);
@@ -55,7 +90,8 @@ function WeekEditor() {
     if (!entry || (entry.date === date && entry.position === position)) return;
     changes.update({ id, date, position });
   };
-  const dropOn = (target: WeekPlanEntry, id: string, at: DropPosition) => {
+  const dropOn = (target: WeekPlanEntry, key: string, at: DropPosition) => {
+    const id = weekEntryId(key);
     if (id === target.id) return;
     const index = dayEntries(target.date, id).findIndex((e) => e.id === target.id);
     move(id, target.date, at === 'before' ? index : index + 1);
@@ -72,96 +108,118 @@ function WeekEditor() {
     } else if (direction > 0 && dayIndex < dates.length - 1) {
       move(entry.id, dates[dayIndex + 1], 0);
     } else return;
-    focusHandle(entry.id);
+    focusHandle(weekEntryKey(start, entry.id));
+  };
+  /** Adds a copy of an entry of the week panel last on the day. */
+  const copyFromPanel = (date: string, key: string) => {
+    const entry = findWeekEntry(queryClient, key);
+    if (entry) changes.add({ date, ...copyEntry(entry) });
   };
 
   return (
-    <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-250 flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-6">
-          <BackLink
-            fallback={{ to: '/week/$start', params: { start } }}
-            className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted no-underline hover:text-accent-strong"
-          >
-            <ChevronLeftIcon />
-            {t('weekEdit.back')}
-          </BackLink>
-          <h1 className="font-display text-xl font-bold">{t('weekEdit.title')}</h1>
-          <span className="text-muted tabular-nums">{format.range(start, addDays(start, 6))}</span>
-        </div>
-      </header>
+    <main className="mx-auto flex max-w-250 flex-col gap-3.5 px-4 pt-7 pb-20 sm:px-6">
+      <p className="mb-1.5 text-[15px] text-muted">{t('weekEdit.hint')}</p>
+      {changes.failed && (
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-soft px-4 py-3 font-semibold text-accent-strong"
+        >
+          {t('weekEdit.saveError')}
+        </p>
+      )}
+      {plan.isPending ? (
+        <p className="text-muted">{t('common.loading')}</p>
+      ) : plan.isError ? (
+        <p className="text-accent-strong">{t('common.loadError')}</p>
+      ) : (
+        dates.map((date) => {
+          const day = dayEntries(date);
+          return (
+            <DaySection key={date} date={date} onPanelDrop={(key) => copyFromPanel(date, key)}>
+              <div className="flex items-baseline gap-2 @2xl:flex-col @2xl:gap-0 @2xl:pt-2">
+                <span className="font-display text-lg font-bold sm:text-xl">
+                  {format.weekday(date)}
+                </span>
+                <span className="text-[15px] text-muted tabular-nums">{format.dayMonth(date)}</span>
+              </div>
+              <div className="flex min-w-0 flex-col gap-2.5">
+                {day.length > 0 && (
+                  <ul className="flex flex-col gap-2.5">
+                    {day.map((entry) => (
+                      <EntryRow
+                        key={entry.id}
+                        entry={entry}
+                        itemKey={weekEntryKey(start, entry.id)}
+                        dayName={format.weekday(date)}
+                        onDrop={(id, at) => dropOn(entry, id, at)}
+                        onStep={(direction) => step(entry, direction)}
+                        onUpdate={(update) => changes.update({ id: entry.id, ...update })}
+                        onRemove={() => changes.remove(entry.id)}
+                      />
+                    ))}
+                  </ul>
+                )}
+                <DropAtEnd
+                  onDrop={(key) => {
+                    const id = weekEntryId(key);
+                    move(id, date, dayEntries(date, id).length);
+                  }}
+                >
+                  <AddEntryField
+                    label={t('weekEdit.add', { day: format.weekday(date) })}
+                    onAddRecipe={(recipe) =>
+                      changes.add({ date, text: recipe.title, recipeId: recipe.id })
+                    }
+                    onAddText={(text) => changes.add({ date, text })}
+                  />
+                </DropAtEnd>
+              </div>
+            </DaySection>
+          );
+        })
+      )}
+      <WeekHistory start={start} />
+    </main>
+  );
+}
 
-      <main className="mx-auto flex max-w-250 flex-col gap-3.5 px-4 pt-7 pb-20 sm:px-6">
-        <p className="mb-1.5 text-[15px] text-muted">{t('weekEdit.hint')}</p>
-        {changes.failed && (
-          <p
-            role="alert"
-            className="rounded-xl bg-danger-soft px-4 py-3 font-semibold text-accent-strong"
-          >
-            {t('weekEdit.saveError')}
-          </p>
-        )}
-        {plan.isPending ? (
-          <p className="text-muted">{t('common.loading')}</p>
-        ) : plan.isError ? (
-          <p className="text-accent-strong">{t('common.loadError')}</p>
-        ) : (
-          dates.map((date) => {
-            const day = dayEntries(date);
-            const dayName = `${format.weekday(date)} ${format.dayMonth(date)}`;
-            return (
-              <section
-                key={date}
-                aria-label={dayName}
-                className="grid gap-x-6 gap-y-3 rounded-[20px] border border-line-soft bg-card px-4 py-4 sm:grid-cols-[minmax(120px,170px)_minmax(0,1fr)] sm:items-start sm:px-5 sm:py-4.5"
-              >
-                <div className="flex items-baseline gap-2 sm:flex-col sm:gap-0 sm:pt-2">
-                  <span className="font-display text-lg font-bold sm:text-xl">
-                    {format.weekday(date)}
-                  </span>
-                  <span className="text-[15px] text-muted tabular-nums">
-                    {format.dayMonth(date)}
-                  </span>
-                </div>
-                <div className="flex min-w-0 flex-col gap-2.5">
-                  {day.length > 0 && (
-                    <ul className="flex flex-col gap-2.5">
-                      {day.map((entry) => (
-                        <EntryRow
-                          key={entry.id}
-                          entry={entry}
-                          dayName={format.weekday(date)}
-                          onDrop={(id, at) => dropOn(entry, id, at)}
-                          onStep={(direction) => step(entry, direction)}
-                          onUpdate={(update) => changes.update({ id: entry.id, ...update })}
-                          onRemove={() => changes.remove(entry.id)}
-                        />
-                      ))}
-                    </ul>
-                  )}
-                  <DropAtEnd onDrop={(id) => move(id, date, dayEntries(date, id).length)}>
-                    <AddEntryField
-                      label={t('weekEdit.add', { day: format.weekday(date) })}
-                      onAddRecipe={(recipe) =>
-                        changes.add({ date, text: recipe.title, recipeId: recipe.id })
-                      }
-                      onAddText={(text) => changes.add({ date, text })}
-                    />
-                  </DropAtEnd>
-                </div>
-              </section>
-            );
-          })
-        )}
-        <WeekHistory start={start} />
-      </main>
-    </>
+/**
+ * A day of the edited week. Entries dragged from the week panel and dropped on the day
+ * add a copy last on the day. The entries of the day take only the entries of the week.
+ */
+function DaySection(props: {
+  date: string;
+  onPanelDrop: (key: string) => void;
+  children: ReactNode;
+}) {
+  const { date, onPanelDrop, children } = props;
+  const format = useFormatDay();
+  const { ref, position } = useDropTarget<HTMLElement>(panelEntryDragType, onPanelDrop, 'after');
+  const dragging = useActiveDragType() === panelEntryDragType;
+  return (
+    <section
+      ref={ref}
+      aria-label={`${format.weekday(date)} ${format.dayMonth(date)}`}
+      className={`grid gap-x-6 gap-y-3 rounded-[20px] border px-4 py-4 transition @2xl:grid-cols-[minmax(120px,170px)_minmax(0,1fr)] @2xl:items-start sm:px-5 sm:py-4.5 ${
+        position
+          ? 'border-accent bg-danger-soft shadow-[inset_0_0_0_1px_var(--color-accent)]'
+          : dragging
+            ? 'border-field bg-field-soft'
+            : 'border-line-soft bg-card'
+      }`}
+    >
+      {children}
+    </section>
   );
 }
 
 /** Takes dropped entries and puts them last on the day. */
-function DropAtEnd(props: { onDrop: (id: string) => void; children: ReactNode }) {
-  const { ref, position } = useDropTarget<HTMLDivElement>(dragType, props.onDrop, 'before');
+function DropAtEnd(props: { onDrop: (key: string) => void; children: ReactNode }) {
+  const { ref, position } = useDropTarget<HTMLDivElement>(
+    weekEntryDragType,
+    props.onDrop,
+    'before',
+  );
   return (
     <div ref={ref} className="relative sm:pr-26 sm:pl-11">
       {props.children}
@@ -172,17 +230,19 @@ function DropAtEnd(props: { onDrop: (id: string) => void; children: ReactNode })
 
 function EntryRow(props: {
   entry: WeekPlanEntry;
+  /** The drag key of the entry. */
+  itemKey: string;
   dayName: string;
-  onDrop: (id: string, at: DropPosition) => void;
+  onDrop: (key: string, at: DropPosition) => void;
   onStep: (direction: -1 | 1) => void;
   onUpdate: (update: Omit<EntryUpdate, 'id'>) => void;
   onRemove: () => void;
 }) {
-  const { entry, dayName, onDrop, onStep, onUpdate, onRemove } = props;
+  const { entry, itemKey, dayName, onDrop, onStep, onUpdate, onRemove } = props;
   const { t } = useTranslation();
   const formatMinutes = useFormatMinutes();
   const backState = useBackState('weekEdit.title');
-  const { ref, position } = useDropTarget<HTMLLIElement>(dragType, onDrop);
+  const { ref, position } = useDropTarget<HTMLLIElement>(weekEntryDragType, onDrop);
   const [dragging, setDragging] = useState(false);
   const { recipe } = entry;
   const minutes = recipe && (recipe.totalMinutes ?? recipe.activeMinutes);
@@ -196,8 +256,8 @@ function EntryRow(props: {
       }`}
     >
       <DragHandle
-        type={dragType}
-        itemKey={entry.id}
+        type={weekEntryDragType}
+        itemKey={itemKey}
         label={t('weekEdit.move', { name: entry.text })}
         onStep={onStep}
         onDraggingChange={setDragging}

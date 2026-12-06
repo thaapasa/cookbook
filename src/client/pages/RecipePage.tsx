@@ -128,14 +128,14 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
   return (
     <>
       {/* On narrow screens the columns flatten so the photo and tags can go above the title. */}
-      <section className="flex flex-col gap-4.5 md:gap-7">
+      <section className="flex flex-col gap-4.5 @3xl:gap-7">
         <h1 className="font-display text-[clamp(44px,6vw,68px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance break-words hyphens-auto">
           {recipe.title}
         </h1>
-        <div className="contents md:grid md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:items-start md:gap-12">
-          <div className="contents md:flex md:min-w-0 md:flex-col md:gap-5">
+        <div className="contents @3xl:grid @3xl:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] @3xl:items-start @3xl:gap-12">
+          <div className="contents @3xl:flex @3xl:min-w-0 @3xl:flex-col @3xl:gap-5">
             {recipe.tags.length > 0 && (
-              <ul className="-order-1 flex flex-wrap gap-2 md:order-none">
+              <ul className="-order-1 flex flex-wrap gap-2 @3xl:order-none">
                 {recipe.tags.map((tag) => (
                   <li key={tag}>
                     {shareToken ? (
@@ -203,7 +203,7 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
               )}
             </div>
           </div>
-          <div className="relative order-first -mx-4 mb-1.5 flex flex-col sm:mx-0 md:order-none md:mb-0">
+          <div className="relative order-first -mx-4 mb-1.5 flex flex-col sm:mx-0 @3xl:order-none @3xl:mb-0">
             <RecipePhoto
               recipeId={recipe.id}
               photo={recipe.photo}
@@ -217,20 +217,20 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
         </div>
       </section>
 
-      <div className="grid items-start gap-x-14 gap-y-10 border-t border-line pt-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section className="flex min-w-0 flex-col gap-6 lg:max-w-125">
+      <div className="grid items-start gap-x-14 gap-y-10 border-t border-line pt-7 @5xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <section className="flex min-w-0 flex-col gap-6 @5xl:max-w-125">
           <h2 className={sectionHeading}>{t('recipe.ingredients')}</h2>
           {recipe.ingredientGroups.map((group, g) => (
-            <div key={g} className="flex flex-col gap-2.5 lg:gap-1.5">
+            <div key={g} className="flex flex-col gap-2.5 @5xl:gap-1.5">
               {group.name && <h3 className={groupHeading}>{group.name}</h3>}
-              <ul className="flex flex-col lg:gap-0.5">
+              <ul className="flex flex-col @5xl:gap-0.5">
                 {group.ingredients.map((ingredient, i) => (
                   <li
                     key={i}
-                    className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-3.5 border-b border-line-soft py-2.5 lg:grid-cols-[5rem_minmax(0,1fr)] lg:border-b-0 lg:py-0.75 lg:leading-[1.4]"
+                    className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-3.5 border-b border-line-soft py-2.5 @5xl:grid-cols-[5rem_minmax(0,1fr)] @5xl:border-b-0 @5xl:py-0.75 @5xl:leading-[1.4]"
                   >
                     <span className="font-semibold tabular-nums">{ingredient.amount}</span>
-                    <span className="flex min-w-0 flex-col gap-px lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-2.5 lg:gap-y-0">
+                    <span className="flex min-w-0 flex-col gap-px @5xl:flex-row @5xl:flex-wrap @5xl:items-baseline @5xl:gap-x-2.5 @5xl:gap-y-0">
                       <span>{ingredient.name}</span>
                       {ingredient.note && (
                         <span className="text-[13px] leading-[1.4] text-muted sm:text-sm">

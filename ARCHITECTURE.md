@@ -112,17 +112,17 @@ Rejected alternatives:
 
 ### Drag and drop uses pointer events
 
-The editor, the week edit view, and the week panel share one drag-and-drop implementation in
+The editor, the week pages, and the week panel share one drag-and-drop implementation in
 `src/client/editor/sortable.tsx`. It follows the pointer events of a mouse, a finger, or a pen,
 moves a copy of the item under the pointer, and asks the drop target under the pointer to take the
 item.
 
 A drag from a grip handle or from an entry in the week panel starts as soon as the pointer moves.
-Scrolling with a finger is off on those elements. The recipe cards and the entries of the week
-stream fill the page, so a swipe over them must still scroll. On a touchscreen, their drag starts
-only after the user touches and holds them. A finger that moves before that scrolls the page as
-usual. While the panel is open, touching and holding a card drags it instead of opening the link
-menu of the browser.
+Scrolling with a finger is off on those elements. The recipe cards and the entries of the week view
+and the week stream fill the page, so a swipe over them must still scroll. On a touchscreen, their
+drag starts only after the user touches and holds them. A finger that moves before that scrolls the
+page as usual. While the panel is open, touching and holding a card drags it instead of opening the
+link menu of the browser.
 
 Rejected alternatives:
 
@@ -130,6 +130,33 @@ Rejected alternatives:
   looks, so the app can't make it work the same as the editor's drag code.
 - A drag-and-drop library. The app already had a small implementation for the editor, and extending
   it was less code than adapting a library to the existing lists.
+
+### The week panel is part of the app layout
+
+The layout route of the pages with the app header renders the week panel to the right of the page,
+below the header. Routes that show the panel set `weekPanel` in their `staticData`. The panel stays
+mounted while the user moves between those pages, so it doesn't load again. The week edit view has
+its own header and renders the same panel area below it. Moving to the edit view mounts a new panel,
+but its state comes from `localStorage` and its entries from the query cache, so it looks the same.
+
+A page tells the panel which of its items the user can drop on a day, through a React context. Pages
+without such items, such as the recipe page, tell nothing, and the panel then explains only how to
+add an entry to an empty day.
+
+The entries of the week view, the week stream, and the week edit view share one drag type, and their
+drag keys hold the start of the week and the id of the entry. The panel and the edit view find a
+dragged entry in the cached week plan by the key. Every drag between a page and the panel adds a
+copy, even when the panel and the edit view show the same week.
+
+The panel takes room from the page, so the page area is a CSS container. The recipe page and the day
+grids of the week view and the edit view switch their columns at container widths instead of window
+widths.
+
+Rejected alternatives:
+
+- A panel in each page. Each page would need its own wiring, and every page change would mount a new
+  panel.
+- A panel in the root route. The panel would narrow the header too, which the design doesn't do.
 
 ### The recipe search moves to the header on wider screens
 

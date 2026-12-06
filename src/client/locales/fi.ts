@@ -243,8 +243,6 @@ export const fi = {
     noEarlier: 'Ei aiempia suunnitelmia',
     noLater: 'Ei suunnitelmia pidemmälle',
     noLaterHint: 'Vedä ruokia viikkopaneeliin suunnitellaksesi',
-    hint: 'Vedä ateria päivän kohdalle tai napsauta tyhjää päivää. Päivälle mahtuu useampi ruoka, ja ruokia voi vetää päivästä toiseen.',
-    touchHint: 'Kosketusnäytöllä paina ateriaa hetki ennen vetämistä.',
   },
   weekTitle: {
     thisWeek: 'Tämä viikko',
@@ -264,8 +262,16 @@ export const fi = {
     dropHere: 'Pudota tähän',
     remove: 'Poista {{name}} päivältä {{day}}',
     edit: 'Avaa viikon muokkaus',
-    hint: 'Vedä resepti päivän kohdalle tai napsauta tyhjää päivää. Päivälle mahtuu useampi ruoka, ja ruokia voi vetää päivästä toiseen.',
-    touchHint: 'Kosketusnäytöllä paina korttia hetki ennen vetämistä.',
+    recipeHint:
+      'Vedä resepti päivän kohdalle tai napsauta tyhjää päivää. Päivälle mahtuu useampi ruoka, ja ruokia voi vetää päivästä toiseen.',
+    recipeTouchHint: 'Kosketusnäytöllä paina korttia hetki ennen vetämistä.',
+    entryHint:
+      'Vedä ateria päivän kohdalle tai napsauta tyhjää päivää. Päivälle mahtuu useampi ruoka, ja ruokia voi vetää päivästä toiseen.',
+    entryTouchHint: 'Kosketusnäytöllä paina ateriaa hetki ennen vetämistä.',
+    addHint:
+      'Napsauta tyhjää päivää lisätäksesi aterian. Päivälle mahtuu useampi ruoka, ja ruokia voi vetää päivästä toiseen.',
+    editHint:
+      'Vedä ateria muokattavasta viikosta paneelin päivälle tai paneelista muokattavaan viikkoon. Ateria kopioituu, ja alkuperäinen jää paikalleen.',
   },
   weekEdit: {
     back: 'Takaisin',
