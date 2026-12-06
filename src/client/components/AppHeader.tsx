@@ -29,8 +29,9 @@ export function AppHeader() {
   // Without a login, the only page with the header is the login page.
   const headerSearch = wideScreen && !!user;
 
+  // The header leaves room for the closed week panel on the right, so that its items line up with the page.
   return (
-    <header className="border-b border-line">
+    <header className="border-b border-line pr-(--week-panel-header-space)">
       {/* Below the md width, the header wraps and has no search. From md up, the search
           takes the free space, and the texts of the logo and the new recipe button
           hide on narrower screens to give it room. */}

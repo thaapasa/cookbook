@@ -50,7 +50,7 @@ export function LoginPage() {
   };
 
   return (
-    <main className="mx-auto flex max-w-105 flex-col gap-7 px-4 pt-12 pb-20 sm:px-6 sm:pt-18">
+    <main className="mx-auto flex max-w-290 flex-col gap-7 px-4 pt-12 pb-20 *:max-w-93 sm:px-6 sm:pt-18">
       <h1 className="font-display text-[clamp(32px,5vw,40px)] leading-[1.05] font-bold tracking-[-0.03em]">
         {t('login.heading')}
       </h1>

@@ -59,7 +59,7 @@ export function WeekPanel(props: {
   const { panel, source, beforeToggle } = props;
   return (
     <div
-      className={`sticky top-0 flex max-h-dvh flex-none items-start gap-3 py-6 ${panel.open ? 'pr-6' : ''}`}
+      className={`sticky top-0 flex max-h-dvh w-(--week-panel-space) flex-none items-start gap-3 py-6 ${panel.open ? 'pr-6' : ''}`}
     >
       <PanelHandle
         open={panel.open}

@@ -41,8 +41,7 @@ const route = getRouteApi('/week/$start/edit');
 export function WeekEditPage() {
   return (
     <RequireUser>
-      <WeekEditHeader />
-      <WeekPanelArea show>
+      <WeekPanelArea show header={<WeekEditHeader />}>
         <WeekEditor />
       </WeekPanelArea>
     </RequireUser>
@@ -54,7 +53,7 @@ function WeekEditHeader() {
   const { start } = route.useParams();
   const format = useFormatDay();
   return (
-    <header className="border-b border-line">
+    <header className="border-b border-line pr-(--week-panel-header-space)">
       <div className="mx-auto flex max-w-250 flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:px-6">
         <BackLink
           fallback={{ to: '/week/$start', params: { start } }}

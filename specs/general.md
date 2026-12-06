@@ -4,6 +4,12 @@ The requirements and the decisions that apply to the whole app.
 
 - [x] The UI supports i18n. Finnish is the only implemented language.
 - [ ] The UI works on an iPad in both orientations.
+- [x] The items of the top bar, such as the logo, the links, the search field, and the buttons, line
+      up with the page content at the left and the right edge. A page that needs more width, such as
+      the week stream, can be wider than the top bar.
+- [x] When the user opens the [week panel](week-plan.md#week-panel), the top bar stays where it is,
+      lined up with the page as it is when the panel is closed. The page content makes room for the
+      panel.
 - [x] User can switch between a light theme, a dark theme, and following the system setting. The
       choice is stored in the browser.
 - [x] After logging in, the user returns to the page they were on.

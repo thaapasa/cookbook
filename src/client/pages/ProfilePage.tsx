@@ -55,7 +55,7 @@ function ProfileContent() {
   if (profile.isPending) return <PageMessage>{t('common.loading')}</PageMessage>;
   if (profile.isError) return <PageMessage>{t('common.loadError')}</PageMessage>;
   return (
-    <main className="mx-auto flex max-w-140 flex-col gap-5 px-4 pt-12 pb-20 sm:px-6">
+    <main className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-12 pb-20 *:max-w-128 sm:px-6">
       <h1 className="mb-1.5 font-display text-[clamp(34px,5vw,46px)] leading-[1.05] font-bold tracking-[-0.03em]">
         {t('profile.heading')}
       </h1>

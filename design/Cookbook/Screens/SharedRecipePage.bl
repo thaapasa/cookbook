@@ -5,7 +5,7 @@ canvas:
 ---
 a4dcceabaf6ca333 fr comp p(0,0) s(hug:1440,hug:1597.37) f[] "SharedRecipePage"
   1d908cc32694e56e inst(RecipePage,canvas(Screens/RecipePage),emb,al(v,g(0:$space.0),pad(0:$space.0))) mid(2f4dbaf5906c8678) p(0,0) s(1440,hug:1597.37) f[(f9ce250601879884,tok(color.paper,#F5F6F2))] clip "RecipePage"
-    7984719ce78aeff7 inst(AppHeader,canvas(Components/components),emb,al(h,x(c),pad(16:$space.4,24:$space.6,16:$space.4,24:$space.6))) at(user(signedOut),width(wide)) ov[layoutBehavior] mid(6ab31568e332f2ed) mref(cbffc222fea52858) p(0,0) s(fill,hug:76) ext(1440,) f[(b64ed3cc60485575,tok(color.paper,#F5F6F2))] st[(c1ad1abdc974ee24,tok(color.line,#DDE0D8),w(0:$stroke.width.none,0:$stroke.width.none,1:$stroke.width.subtle,0:$stroke.width.none))] "AppHeader"
+    7984719ce78aeff7 inst(AppHeader,canvas(Components/components),emb,al(h,x(c),pad(16,24))) at(user(signedOut),width(wide)) ov[layoutBehavior,parentData] mid(6ab31568e332f2ed) mref(cbffc222fea52858,parentData) p(0,0) s(fill,hug:76) ext(1440,) f[(b64ed3cc60485575,tok(color.paper,#F5F6F2))] st[(c1ad1abdc974ee24,tok(color.line,#DDE0D8),w(0:$stroke.width.none,0:$stroke.width.none,1:$stroke.width.subtle,0:$stroke.width.none))] "AppHeader"
       474f3cbb8085e417 al(h,y(c),g(24:$space.6),pad(0:$space.0)) mref(28c5fa0720dd69ec) p(164,16) s(fill,hug:44) max(1112,) ext(1112,) f[] "Content"
         d1ce30a6c5170bd0 al(h,y(c),g(10:$space.2-5),pad(0:$space.0)) mref(df6105839092a827) p(0,7) s(hug:146.22,hug:30) f[] "Logo"
           79b02b8da5a5b5ca inst(LogoIcon,canvas(Components/icons),emb) ov[size] mid(f838db876dd93a71) mref(ca073f1e4098c809) p(0,0) s(30,30) f[] "LogoIcon"

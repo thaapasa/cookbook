@@ -55,12 +55,9 @@ function MainLayout() {
     select: (matches) => matches.some((m) => m.staticData.weekPanel),
   });
   return (
-    <>
-      <AppHeader />
-      <WeekPanelArea show={weekPanel}>
-        <Outlet />
-      </WeekPanelArea>
-    </>
+    <WeekPanelArea show={weekPanel} header={<AppHeader />}>
+      <Outlet />
+    </WeekPanelArea>
   );
 }
 

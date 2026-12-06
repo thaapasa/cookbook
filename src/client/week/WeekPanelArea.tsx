@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   createContext,
+  type CSSProperties,
   type Dispatch,
   type ReactNode,
   type RefObject,
@@ -34,11 +35,21 @@ type WeekPanelContextValue = {
 const WeekPanelContext = createContext<WeekPanelContextValue>({ open: false, setPage: () => {} });
 
 /**
- * The page and, beside it on the right, the week panel. The page area is a CSS
- * container, so the page can lay itself out by its own width. The panel shows
- * only to logged-in users on wide screens.
+ * The width that the week panel takes beside the page: the handle when closed, and the
+ * handle, the gap, the panel, and the right padding when open. The header always leaves the
+ * room of the closed panel on its right, so that it lines up with the page while the panel is
+ * closed and stays in place when the panel opens.
  */
-export function WeekPanelArea({ show, children }: { show: boolean; children: ReactNode }) {
+const closedSpace = '2.75rem';
+const openSpace = 'calc(var(--week-panel-width) + 3.75rem)';
+
+/**
+ * The header, and below it the page with the week panel on its right. The page area is a
+ * CSS container, so the page can lay itself out by its own width. The panel shows only to
+ * logged-in users on wide screens.
+ */
+export function WeekPanelArea(props: { show: boolean; header: ReactNode; children: ReactNode }) {
+  const { show, header, children } = props;
   const user = useQuery(meQuery).data?.user;
   const wide = useMediaQuery(headerSearchMedia);
   const visible = show && wide && !!user;
@@ -50,16 +61,26 @@ export function WeekPanelArea({ show, children }: { show: boolean; children: Rea
 
   return (
     <WeekPanelContext value={context}>
-      <div className="flex items-start">
-        <div className="@container min-w-0 flex-1">{children}</div>
-        {visible && (
-          <WeekPanel
-            panel={panel}
-            // The page's latest items, which can change without a render of the panel.
-            source={source && { ...source, toEntry: (key) => page?.current.source?.toEntry(key) }}
-            beforeToggle={() => page?.current.beforeToggle?.()}
-          />
-        )}
+      <div
+        style={
+          {
+            '--week-panel-space': visible ? (open ? openSpace : closedSpace) : '0px',
+            '--week-panel-header-space': visible ? closedSpace : '0px',
+          } as CSSProperties
+        }
+      >
+        {header}
+        <div className="flex items-start">
+          <div className="@container min-w-0 flex-1">{children}</div>
+          {visible && (
+            <WeekPanel
+              panel={panel}
+              // The page's latest items, which can change without a render of the panel.
+              source={source && { ...source, toEntry: (key) => page?.current.source?.toEntry(key) }}
+              beforeToggle={() => page?.current.beforeToggle?.()}
+            />
+          )}
+        </div>
       </div>
     </WeekPanelContext>
   );
