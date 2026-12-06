@@ -10,7 +10,6 @@ import { useBackState } from '../back.tsx';
 import { ChevronUpIcon, ClockIcon } from '../components/icons.tsx';
 import { RecipePhoto } from '../components/RecipePhoto.tsx';
 import { RecipeSearchField } from '../components/RecipeSearchField.tsx';
-import { RequireUser } from '../components/RequireUser.tsx';
 import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
 import { useDragSource } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
@@ -20,14 +19,6 @@ import { useWeekPanel } from '../week/WeekPanelArea.tsx';
 const route = getRouteApi('/_main/');
 
 export function RecipeListPage() {
-  return (
-    <RequireUser>
-      <RecipeList />
-    </RequireUser>
-  );
-}
-
-function RecipeList() {
   const { t } = useTranslation();
   const { q = '', tags = [] } = route.useSearch();
   const navigate = route.useNavigate();

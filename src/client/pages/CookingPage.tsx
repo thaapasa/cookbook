@@ -5,10 +5,10 @@ import { Button, Checkbox, ToggleButton } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 
 import type { Recipe } from '../../shared/recipe.ts';
-import { ApiError, recipeQuery } from '../api.ts';
+import { recipeQuery } from '../api.ts';
 import { BackLink } from '../back.tsx';
 import { CloseIcon, ResetIcon, SunIcon } from '../components/icons.tsx';
-import { RequireUser } from '../components/RequireUser.tsx';
+import { RecipeQueryView } from '../components/RecipeQueryView.tsx';
 import { emptyCookingState, isEmpty, useCookingState } from '../cooking/state.ts';
 import { useFormatMinutes } from '../format.ts';
 
@@ -18,14 +18,6 @@ const sectionHeading = 'font-display text-[26px] font-bold';
 const groupHeading = 'text-[15px] font-semibold tracking-[0.08em] text-cook-muted uppercase';
 
 export function CookingPage() {
-  return (
-    <RequireUser>
-      <CookingView />
-    </RequireUser>
-  );
-}
-
-function CookingView() {
   const { recipeId } = route.useParams();
   const recipe = useQuery(recipeQuery(recipeId));
   return (
@@ -47,20 +39,15 @@ export function CookingScreen({
   recipe: UseQueryResult<Recipe>;
   closeFallback: LinkOptions;
 }) {
-  const { t } = useTranslation();
   return (
     <div className="flex min-h-screen flex-col bg-cook-bg leading-[1.4] text-cook-ink">
-      {recipe.isPending ? (
-        <p className="p-8 text-xl text-cook-muted">{t('common.loading')}</p>
-      ) : recipe.isError ? (
-        <p className="p-8 font-display text-2xl font-bold">
-          {recipe.error instanceof ApiError && recipe.error.status === 404
-            ? t('recipe.notFound')
-            : t('common.loadError')}
-        </p>
-      ) : (
-        <CookingContent key={recipe.data.id} recipe={recipe.data} closeFallback={closeFallback} />
-      )}
+      <RecipeQueryView
+        query={recipe}
+        loadingClassName="p-8 text-xl text-cook-muted"
+        errorClassName="p-8 font-display text-2xl font-bold"
+      >
+        {(data) => <CookingContent key={data.id} recipe={data} closeFallback={closeFallback} />}
+      </RecipeQueryView>
     </div>
   );
 }

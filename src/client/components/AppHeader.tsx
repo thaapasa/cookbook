@@ -37,10 +37,7 @@ export function AppHeader() {
           hide on narrower screens to give it room. */}
       <div className="mx-auto flex max-w-290 flex-wrap items-center gap-x-6 gap-y-4 px-4 py-3 sm:px-6 sm:py-4 md:flex-nowrap">
         <Link to="/" className="flex shrink-0 items-center gap-2.5 text-ink no-underline">
-          <LogoIcon />
-          <span className="font-display text-[22px] font-bold tracking-tight md:max-lg:sr-only">
-            {t('app.name')}
-          </span>
+          <Logo nameClassName="md:max-lg:sr-only" />
         </Link>
         {user && <SectionTabs pathname={pathname} />}
         {headerSearch && (
@@ -68,6 +65,19 @@ export function AppHeader() {
         </nav>
       </div>
     </header>
+  );
+}
+
+/** The logo and the name of the app. */
+export function Logo({ nameClassName = '' }: { nameClassName?: string }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <LogoIcon />
+      <span className={`font-display text-[22px] font-bold tracking-tight ${nameClassName}`}>
+        {t('app.name')}
+      </span>
+    </>
   );
 }
 

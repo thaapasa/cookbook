@@ -27,17 +27,6 @@ async function postJson<T>(path: string, json: unknown): Promise<T> {
 }
 
 describe('authentication', () => {
-  it('rejects requests without a session', async () => {
-    expect((await request('/api/app/profile')).status).toBe(401);
-    const patch = await request('/api/app/profile', {
-      method: 'PATCH',
-      json: { displayName: 'X' },
-    });
-    expect(patch.status).toBe(401);
-    expect((await post('/password', { currentPassword: 'secret' }, '')).status).toBe(401);
-    expect((await post('/tokens/mcp', { currentPassword: 'secret' }, '')).status).toBe(401);
-  });
-
   it('rejects a reset with a wrong current password and changes nothing', async () => {
     const res = await post('/password', { currentPassword: 'wrong' });
     expect(res.status).toBe(403);

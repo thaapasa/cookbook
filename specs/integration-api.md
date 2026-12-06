@@ -44,3 +44,6 @@ cookbook to show a recipe.
       the recipe as made.
 - [x] All URLs are absolute. The server reads the public address of the app from an environment
       variable.
+- [x] The recipe page and the cooking view that the `url` and `cookingUrl` links open need a login
+      to the cookbook, like every page of the app. A device that shows these links must have a
+      logged-in browser. The photos don't need a login.

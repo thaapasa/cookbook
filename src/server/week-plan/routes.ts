@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 
 import { AddEntryInput, UpdateEntryInput, WeekPlanQuery } from '../../shared/week-plan.ts';
-import { type AuthEnv, requireUser } from '../auth/routes.ts';
+import { type UserEnv } from '../auth/routes.ts';
 import {
   addEntry,
   entryBounds,
@@ -17,8 +17,7 @@ const IdParam = z.object({ id: z.uuid() });
 
 const unknownRecipe = { error: 'Unknown recipe' };
 
-export const weekPlanRoutes = new Hono<AuthEnv>()
-  .use(requireUser)
+export const weekPlanRoutes = new Hono<UserEnv>()
   .get('/', zValidator('query', WeekPlanQuery), async (c) => {
     const { from, to } = c.req.valid('query');
     return c.json(await listEntries(from, to));
@@ -29,7 +28,7 @@ export const weekPlanRoutes = new Hono<AuthEnv>()
     return c.json(await listChanges(from, to));
   })
   .post('/entries', zValidator('json', AddEntryInput), async (c) => {
-    const entry = await addEntry(c.req.valid('json'), { userId: c.var.user!.id, source: 'app' });
+    const entry = await addEntry(c.req.valid('json'), { userId: c.var.user.id, source: 'app' });
     return entry === 'recipe-not-found' ? c.json(unknownRecipe, 400) : c.json(entry, 201);
   })
   .patch(
@@ -37,7 +36,7 @@ export const weekPlanRoutes = new Hono<AuthEnv>()
     zValidator('param', IdParam),
     zValidator('json', UpdateEntryInput),
     async (c) => {
-      const author = { userId: c.var.user!.id, source: 'app' } as const;
+      const author = { userId: c.var.user.id, source: 'app' } as const;
       const entry = await updateEntry(c.req.valid('param').id, c.req.valid('json'), author);
       if (entry === 'not-found') return c.json({ error: 'Not found' }, 404);
       if (entry === 'recipe-not-found') return c.json(unknownRecipe, 400);
@@ -45,7 +44,7 @@ export const weekPlanRoutes = new Hono<AuthEnv>()
     },
   )
   .delete('/entries/:id', zValidator('param', IdParam), async (c) => {
-    const author = { userId: c.var.user!.id, source: 'app' } as const;
+    const author = { userId: c.var.user.id, source: 'app' } as const;
     const removed = await removeEntry(c.req.valid('param').id, author);
     return removed ? c.body(null, 204) : c.json({ error: 'Not found' }, 404);
   });

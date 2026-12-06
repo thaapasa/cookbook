@@ -12,6 +12,9 @@ import { createSession, deleteSession, getSessionUser } from './sessions.ts';
 
 export type AuthEnv = { Variables: { user: User | null } };
 
+/** The routers of the app's API behind `requireUser`, where `c.var.user` is always set. */
+export type UserEnv = { Variables: { user: User } };
+
 const cookieName = 'session';
 
 // Verified against when the username does not exist, so that response time

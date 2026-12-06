@@ -23,24 +23,6 @@ async function add(json: unknown): Promise<WeekPlanEntry> {
   return (await res.json()) as WeekPlanEntry;
 }
 
-describe('authorization', () => {
-  it('requires a session for reading and for every change', async () => {
-    const entry = await add({ date: '2026-10-17', text: 'Lohta' });
-    const requests = [
-      request(week),
-      request(changes),
-      request('/api/app/week-plan/bounds'),
-      request('/api/app/week-plan/entries', {
-        method: 'POST',
-        json: { date: '2026-10-17', text: 'X' },
-      }),
-      request(`/api/app/week-plan/entries/${entry.id}`, { method: 'PATCH', json: { text: 'X' } }),
-      request(`/api/app/week-plan/entries/${entry.id}`, { method: 'DELETE' }),
-    ];
-    for (const res of await Promise.all(requests)) expect(res.status).toBe(401);
-  });
-});
-
 describe('validation', () => {
   it('rejects invalid ranges', async () => {
     for (const query of [

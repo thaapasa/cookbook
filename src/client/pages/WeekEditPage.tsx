@@ -9,7 +9,6 @@ import { weekPlanQuery } from '../api.ts';
 import { BackLink, useBackState } from '../back.tsx';
 import { ChevronLeftIcon, CloseIcon, LinkIcon, TextLinesIcon } from '../components/icons.tsx';
 import { RecipeThumb } from '../components/RecipePhoto.tsx';
-import { RequireUser } from '../components/RequireUser.tsx';
 import {
   DragHandle,
   dragRowAttribute,
@@ -40,11 +39,9 @@ const route = getRouteApi('/week/$start/edit');
 
 export function WeekEditPage() {
   return (
-    <RequireUser>
-      <WeekPanelArea show header={<WeekEditHeader />}>
-        <WeekEditor />
-      </WeekPanelArea>
-    </RequireUser>
+    <WeekPanelArea show header={<WeekEditHeader />}>
+      <WeekEditor />
+    </WeekPanelArea>
   );
 }
 

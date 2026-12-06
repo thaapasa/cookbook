@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type ReactNode, useState } from 'react';
 import {
   Button,
   Dialog,
@@ -19,7 +19,6 @@ import { useTranslation } from 'react-i18next';
 import type { Recipe } from '../../shared/recipe.ts';
 import {
   addNote,
-  ApiError,
   deleteRecipe,
   recipeQuery,
   sharedRecipeUrl,
@@ -45,7 +44,7 @@ import {
   TrashIcon,
 } from '../components/icons.tsx';
 import { RecipePhoto } from '../components/RecipePhoto.tsx';
-import { RequireUser } from '../components/RequireUser.tsx';
+import { RecipeQueryView } from '../components/RecipeQueryView.tsx';
 import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
 import { useCopy } from '../copy.ts';
 import { useFormatDate, useFormatMinutes } from '../format.ts';
@@ -58,21 +57,13 @@ const sectionHeading = 'font-display text-[26px] font-bold tracking-[-0.02em] sm
 const groupHeading = 'text-[13px] font-semibold tracking-[0.08em] text-muted uppercase';
 
 export function RecipePage() {
-  return (
-    <RequireUser>
-      <RecipeView />
-    </RequireUser>
-  );
-}
-
-function RecipeView() {
   const { t } = useTranslation();
   const { recipeId } = route.useParams();
   const recipe = useQuery(recipeQuery(recipeId));
   const back = useBackTarget();
 
   return (
-    <main className="mx-auto flex max-w-290 flex-col gap-8 px-4 pt-4 pb-18 sm:px-6 sm:pt-6">
+    <RecipeMain>
       <BackLink
         fallback={{ to: '/' }}
         className="inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-muted no-underline hover:text-accent-strong"
@@ -80,17 +71,16 @@ function RecipeView() {
         <ChevronLeftIcon />
         {t(back?.label ?? 'recipe.allRecipes')}
       </BackLink>
-      {recipe.isPending ? (
-        <p className="text-muted">{t('common.loading')}</p>
-      ) : recipe.isError ? (
-        <p className="font-display text-2xl font-bold">
-          {recipe.error instanceof ApiError && recipe.error.status === 404
-            ? t('recipe.notFound')
-            : t('common.loadError')}
-        </p>
-      ) : (
-        <RecipeContent recipe={recipe.data} />
-      )}
+      <RecipeQueryView query={recipe}>{(data) => <RecipeContent recipe={data} />}</RecipeQueryView>
+    </RecipeMain>
+  );
+}
+
+/** The page area of the recipe page and of the shared recipe page. */
+export function RecipeMain({ children }: { children: ReactNode }) {
+  return (
+    <main className="mx-auto flex max-w-290 flex-col gap-8 px-4 pt-4 pb-18 sm:px-6 sm:pt-6">
+      {children}
     </main>
   );
 }

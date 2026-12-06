@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { meQuery, recipeListQuery } from './api.ts';
 import { type BackTarget, ExternalSearch } from './back.tsx';
 import { AppHeader } from './components/AppHeader.tsx';
+import { LoginGuard } from './components/LoginGuard.tsx';
 import { CookingPage } from './pages/CookingPage.tsx';
 import { EditorPage } from './pages/EditorPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
@@ -28,7 +29,9 @@ import { WeekPanelArea } from './week/WeekPanelArea.tsx';
 const rootRoute = createRootRoute({
   component: () => (
     <div className="min-h-screen">
-      <Outlet />
+      <LoginGuard>
+        <Outlet />
+      </LoginGuard>
     </div>
   ),
 });
@@ -74,8 +77,9 @@ const recipeListRoute = createRoute({
   // Opening the page waits for the list, so that the router can restore the scroll
   // position, also after a reload. Typing in the search field does not wait; the
   // page shows the previous results until the new ones arrive.
-  // Without a login, the page sends the user to the login page and needs no list. If
-  // the list fails, such as when the session has ended, the page handles the error.
+  // Without a login, the login guard sends the user to the login page, and the page
+  // needs no list. If the list fails, such as when the session has ended, the page
+  // handles the error.
   loader: async ({ deps, cause }) => {
     if (cause !== 'enter') return;
     const { user } = await queryClient.ensureQueryData(meQuery);
@@ -104,6 +108,7 @@ const LoginSearch = z.object({
 const loginRoute = createRoute({
   getParentRoute: () => mainRoute,
   path: '/login',
+  staticData: { public: true },
   validateSearch: LoginSearch,
   component: LoginPage,
 });
@@ -137,12 +142,14 @@ const cookingRoute = createRoute({
 const sharedRecipeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/shared/$token',
+  staticData: { public: true },
   component: SharedRecipePage,
 });
 
 const sharedCookingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/shared/$token/cook',
+  staticData: { public: true },
   component: SharedCookingPage,
 });
 
@@ -217,6 +224,8 @@ declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     /** The page shows the week panel beside it. */
     weekPanel?: boolean;
+    /** The page doesn't need a login. All other pages do. */
+    public?: boolean;
   }
 }
 

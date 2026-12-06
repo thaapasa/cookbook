@@ -263,6 +263,26 @@ Rejected alternatives:
 - Serving the photos only to logged-in users and to the shared links. Each photo request would need
   a check, and the random file names already keep the photos private.
 
+### The login check covers every route by default
+
+The server checks the login once for all of `/api/app/*`, after it reads the session, and lets
+through only a list of public routes: the login routes and the shared recipes. The routers behind
+the check type the user as always set. A test walks the routes of the app and expects 401 from each
+private route without a session, so the list is the only place where a route becomes public.
+
+The client checks the login in the root route. The routes marked with `staticData.public`, the login
+page and the shared pages, are open to everyone, and the guard sends the user to the login page from
+any other page. The check is a component and not a `beforeLoad`, because it must also respond when
+the user logs out or the session ends on an open page. The redirect keeps the search params of the
+page, so that a link from the family dashboard still goes back to the dashboard after the login.
+
+Rejected alternatives:
+
+- A login check in each router and each page. A new router or page is public until someone remembers
+  to add the check, and the copies drift apart.
+- A pathless layout route for the pages that need a login. A new route is public if it goes under
+  the wrong parent, and the app layout would need the login page in another layout.
+
 ### The editor saves only over the version it loaded
 
 Two users, or a user and Claude, can change a recipe at the same time. The editor loads the recipe

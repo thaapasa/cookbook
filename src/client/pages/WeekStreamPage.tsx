@@ -8,7 +8,6 @@ import { weekPlanQuery } from '../api.ts';
 import { useBackState } from '../back.tsx';
 import { TextLinesIcon } from '../components/icons.tsx';
 import { RecipeThumb } from '../components/RecipePhoto.tsx';
-import { RequireUser } from '../components/RequireUser.tsx';
 import { useDragSource } from '../editor/sortable.tsx';
 import { headerSearchMedia, useMediaQuery } from '../media.ts';
 import { today, useFormatDay, useWeekTitle } from '../week/dates.ts';
@@ -23,11 +22,7 @@ export function WeekStreamPage() {
   const wide = useMediaQuery(headerSearchMedia);
   // Phones have no room for the week panel, and the stream is for planning with it.
   if (!wide) return <Navigate to="/week" replace />;
-  return (
-    <RequireUser>
-      <WeekStream />
-    </RequireUser>
-  );
+  return <WeekStream />;
 }
 
 function WeekStream() {

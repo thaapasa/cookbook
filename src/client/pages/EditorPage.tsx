@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Navigate, useLocation, useNavigate, useParams } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, Form } from 'react-aria-components';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
@@ -24,6 +24,7 @@ import {
 import { BackLink, useGoBack } from '../back.tsx';
 import { errorClass, primaryButtonClass, secondaryButtonClass } from '../components/fieldStyles.ts';
 import { CheckIcon, ChevronLeftIcon } from '../components/icons.tsx';
+import { RecipeQueryView } from '../components/RecipeQueryView.tsx';
 import { CheckboxField, FormTextField, Section } from '../editor/fields.tsx';
 import {
   EditorForm,
@@ -42,52 +43,35 @@ const formId = 'recipe-editor';
 
 /** Creates a recipe at `/recipes/new` and edits one at `/recipes/$recipeId/edit`. */
 export function EditorPage() {
-  const { t } = useTranslation();
   const { recipeId } = useParams({ strict: false });
-  const pathname = useLocation({ select: (l) => l.pathname });
-  const me = useQuery(meQuery);
-
-  if (me.isPending) return <Message>{t('common.loading')}</Message>;
-  if (me.isError) return <Message>{t('common.loadError')}</Message>;
-  if (!me.data.user) return <Navigate to="/login" search={{ redirect: pathname }} replace />;
-  return recipeId ? (
-    <EditRecipe recipeId={recipeId} user={me.data.user} />
-  ) : (
-    <RecipeEditor user={me.data.user} />
-  );
+  const user = useQuery(meQuery).data?.user;
+  // The login guard shows the page only to logged-in users.
+  if (!user) return null;
+  return recipeId ? <EditRecipe recipeId={recipeId} user={user} /> : <RecipeEditor user={user} />;
 }
 
 function EditRecipe({ recipeId, user }: { recipeId: string; user: User }) {
-  const { t } = useTranslation();
   const recipe = useQuery(recipeQuery(recipeId));
   // A new key opens the editor again with the latest recipe.
   const [loads, setLoads] = useState(0);
   const reload = async () => {
     if ((await recipe.refetch()).isSuccess) setLoads((n) => n + 1);
   };
-  if (recipe.isPending) return <Message>{t('common.loading')}</Message>;
-  if (recipe.isError) {
-    return (
-      <Message>
-        {recipe.error instanceof ApiError && recipe.error.status === 404
-          ? t('recipe.notFound')
-          : t('common.loadError')}
-      </Message>
-    );
-  }
   return (
-    <RecipeEditor
-      key={`${recipeId}:${loads}`}
-      recipe={recipe.data}
-      user={user}
-      onReload={() => void reload()}
-    />
+    <RecipeQueryView query={recipe} loadingClassName={messageClass} errorClassName={messageClass}>
+      {(data) => (
+        <RecipeEditor
+          key={`${recipeId}:${loads}`}
+          recipe={data}
+          user={user}
+          onReload={() => void reload()}
+        />
+      )}
+    </RecipeQueryView>
   );
 }
 
-function Message({ children }: { children: string }) {
-  return <p className="mx-auto max-w-230 px-4 py-8 text-muted sm:px-6">{children}</p>;
-}
+const messageClass = 'mx-auto max-w-230 px-4 py-8 text-muted sm:px-6';
 
 function RecipeEditor({
   recipe: loadedRecipe,

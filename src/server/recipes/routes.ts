@@ -10,7 +10,7 @@ import {
   SaveRecipeRequest,
   UpdateRecipeRequest,
 } from '../../shared/recipe.ts';
-import { type AuthEnv, requireUser } from '../auth/routes.ts';
+import { type AuthEnv, type UserEnv } from '../auth/routes.ts';
 import { newToken } from '../auth/tokens.ts';
 import { deleteRecipeWithPhoto, removePhoto, replacePhoto } from './photos.ts';
 import {
@@ -37,15 +37,14 @@ const maxPhotoBytes = 25 * 1024 * 1024;
 
 const notFound = { error: 'Not found' } as const;
 
-export const recipeRoutes = new Hono<AuthEnv>()
-  .use(requireUser)
+export const recipeRoutes = new Hono<UserEnv>()
   .get('/', zValidator('query', RecipeListQuery), async (c) => {
     const { q, tag, page } = c.req.valid('query');
     return c.json(await listRecipes({ q, tags: tag, page }));
   })
   .post('/', zValidator('json', SaveRecipeRequest), async (c) => {
     const { recipe, revisionNote } = c.req.valid('json');
-    const author = { userId: c.var.user!.id, source: 'app' } as const;
+    const author = { userId: c.var.user.id, source: 'app' } as const;
     return c.json(await createRecipe(recipe, author, revisionNote), 201);
   })
   .get('/:id', zValidator('param', IdParam), async (c) => {
@@ -54,7 +53,7 @@ export const recipeRoutes = new Hono<AuthEnv>()
   })
   .put('/:id', zValidator('param', IdParam), zValidator('json', UpdateRecipeRequest), async (c) => {
     const { recipe, revisionNote, version } = c.req.valid('json');
-    const author = { userId: c.var.user!.id, source: 'app' } as const;
+    const author = { userId: c.var.user.id, source: 'app' } as const;
     const id = c.req.valid('param').id;
     const result = await updateRecipe(id, recipe, author, revisionNote, version);
     if (result === 'not-found') return c.json(notFound, 404);
@@ -92,7 +91,7 @@ export const recipeRoutes = new Hono<AuthEnv>()
     return version === null ? c.json(notFound, 404) : c.json({ version });
   })
   .post('/:id/notes', zValidator('param', IdParam), zValidator('json', NoteInput), async (c) => {
-    const added = await addNote(c.req.valid('param').id, c.var.user!.id, c.req.valid('json').text);
+    const added = await addNote(c.req.valid('param').id, c.var.user.id, c.req.valid('json').text);
     return added ? c.json(added, 201) : c.json(notFound, 404);
   })
   .put(
@@ -123,9 +122,7 @@ export const recipeRoutes = new Hono<AuthEnv>()
     return found ? c.body(null, 204) : c.json(notFound, 404);
   });
 
-export const tagRoutes = new Hono<AuthEnv>()
-  .use(requireUser)
-  .get('/', async (c) => c.json(await listTags()));
+export const tagRoutes = new Hono<UserEnv>().get('/', async (c) => c.json(await listTags()));
 
 /**
  * A shared recipe for anyone with the link. The viewer counts as a user who isn't

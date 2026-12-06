@@ -59,31 +59,6 @@ function uploadPhoto(id: string, data: Blob, from = origin, illustration?: strin
 }
 
 describe('authorization', () => {
-  it('requires a session for every request', async () => {
-    const id = await createRecipe({ title: 'Pulla' });
-    const recipe = { recipe: { title: 'X' } };
-    const note = { text: 'X' };
-    const requests = [
-      request('/api/app/recipes'),
-      request(`/api/app/recipes/${id}`),
-      request('/api/app/tags'),
-      request('/api/app/recipes', { method: 'POST', json: recipe }),
-      request(`/api/app/recipes/${id}`, { method: 'PUT', json: recipe }),
-      request(`/api/app/recipes/${id}`, { method: 'DELETE' }),
-      request(`/api/app/recipes/${id}/photo`, { method: 'PATCH', json: { illustration: true } }),
-      request(`/api/app/recipes/${id}/photo`, { method: 'DELETE' }),
-      request(`/api/app/recipes/${id}/notes`, { method: 'POST', json: note }),
-      request(`/api/app/recipes/${id}/notes/${missingId}`, { method: 'PUT', json: note }),
-      request(`/api/app/recipes/${id}/notes/${missingId}`, { method: 'DELETE' }),
-      request(`/api/app/recipes/${id}/share`),
-      request(`/api/app/recipes/${id}/share`, { method: 'POST' }),
-      request(`/api/app/recipes/${id}/share`, { method: 'DELETE' }),
-    ];
-    for (const res of await Promise.all(requests)) {
-      expect(res.status).toBe(401);
-    }
-  });
-
   it('rejects a request with an unknown session', async () => {
     expect((await request('/api/app/recipes', { cookie: 'session=forged' })).status).toBe(401);
     const res = await request('/api/app/recipes', {

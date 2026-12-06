@@ -31,8 +31,8 @@ import {
   secondaryButtonClass,
 } from '../components/fieldStyles.ts';
 import { CheckIcon, CopyIcon } from '../components/icons.tsx';
+import { PageMessage } from '../components/LoginGuard.tsx';
 import { PasswordField } from '../components/PasswordField.tsx';
-import { PageMessage, RequireUser } from '../components/RequireUser.tsx';
 import { useCopy } from '../copy.ts';
 import { useFormatDate } from '../format.ts';
 
@@ -41,14 +41,6 @@ const cardHeading = 'font-display text-[19px] font-bold tracking-[-0.01em]';
 const monoClass = 'font-mono text-[15px]';
 
 export function ProfilePage() {
-  return (
-    <RequireUser>
-      <ProfileContent />
-    </RequireUser>
-  );
-}
-
-function ProfileContent() {
   const { t } = useTranslation();
   const profile = useQuery(profileQuery);
 

@@ -1,9 +1,10 @@
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { except } from 'hono/combine';
 import { csrf } from 'hono/csrf';
 
-import { type AuthEnv, authRoutes, sessionMiddleware } from './auth/routes.ts';
+import { type AuthEnv, authRoutes, requireUser, sessionMiddleware } from './auth/routes.ts';
 import { sql } from './db.ts';
 import { imagesDir } from './images.ts';
 import { integrationRoutes } from './integration/routes.ts';
@@ -39,9 +40,14 @@ const limitApiBody: MiddlewareHandler = (c, next) =>
   c.req.method === 'PUT' && photoUpload.test(c.req.path) ? next() : apiBodyLimit(c, next);
 app.use('/api/*', limitApiBody);
 
+/**
+ * The routes of the app's API that don't need a login: the login itself and the shared
+ * recipes. Every other route needs one, so that a new route can't be public by mistake.
+ */
+export const publicAppApi = ['/api/app/auth/*', '/api/app/shared/*'];
+
 // The API of the app's own client, which authenticates with the session cookie.
-// Every route needs a login, except the login itself and the shared recipes.
-app.use('/api/app/*', csrf(), sessionMiddleware);
+app.use('/api/app/*', csrf(), sessionMiddleware, except(publicAppApi, requireUser));
 app.route('/api/app/auth', authRoutes);
 app.route('/api/app/shared', sharedRoutes);
 app.route('/api/app/profile', profileRoutes);

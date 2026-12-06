@@ -15,7 +15,6 @@ import {
   TextLinesIcon,
 } from '../components/icons.tsx';
 import { RecipeThumb } from '../components/RecipePhoto.tsx';
-import { RequireUser } from '../components/RequireUser.tsx';
 import { useDragSource } from '../editor/sortable.tsx';
 import { useFormatMinutes } from '../format.ts';
 import { currentWeekStart, today, useFormatDay } from '../week/dates.ts';
@@ -26,14 +25,6 @@ import { WeekTabs } from '../week/WeekTabs.tsx';
 const route = getRouteApi('/_main/week/$start');
 
 export function WeekPage() {
-  return (
-    <RequireUser>
-      <WeekView />
-    </RequireUser>
-  );
-}
-
-function WeekView() {
   const { t } = useTranslation();
   const { start } = route.useParams();
   const plan = useQuery(weekPlanQuery(start));
