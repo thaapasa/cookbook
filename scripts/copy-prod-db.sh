@@ -47,11 +47,7 @@ CREATE SCHEMA public;
 SQL
 psql --quiet --set=ON_ERROR_STOP=1 --file="$dump_file" "$dev_url" >/dev/null
 
-# Argon2id hash of "password", made with src/server/auth/password.ts.
-password_hash='$argon2id$v=19$m=65536,t=3,p=4$7iEX1fQFXrE_zAOvG9vHmQ$DftslMFhpBfFMQKQ8iVpYfyonyNoVmnm9bC0GFUrGa4'
-psql --quiet --set=ON_ERROR_STOP=1 --set=hash="$password_hash" "$dev_url" <<'SQL'
-UPDATE users SET password_hash = :'hash';
-SQL
+scripts/reset-passwords.sh
 
 # A fixed integration token, so that other services in local dev can use the
 # same token after every copy. The oldest user with an integration token gets
@@ -80,7 +76,7 @@ SQL
 echo "Vacuuming and analyzing local database"
 psql --quiet --set=ON_ERROR_STOP=1 --command='VACUUM ANALYZE' "$dev_url"
 
-echo "Done. Every user's password is now \"password\"."
+echo "Done."
 if [[ -n "$token_user" ]]; then
   echo "The integration token of $token_user is now $dev_token."
 fi

@@ -44,6 +44,10 @@ tasks:
     type: job
     cmd: npm run seed
     deps: [db/postgres]
+  db/reset-passwords:
+    type: job
+    cmd: scripts/reset-passwords.sh
+    deps: [db/postgres]
 
   prod/:
   prod/copy-db:

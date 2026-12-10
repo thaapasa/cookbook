@@ -97,6 +97,7 @@ The same commands also run on their own:
   integration API at `http://localhost:10300/api/v1` with a fixed token. The token goes to the
   oldest user with an integration token, or to the oldest user if no one has one. Needs Tailscale,
   and `psql` and `pg_dump` for PostgreSQL 18, which mise installs.
+- `scripts/reset-passwords.sh`: sets every password in the local database to `password`.
 - `scripts/copy-prod-images.sh`: copies the recipe images from production to `data/images`. Needs
   Tailscale.
 
