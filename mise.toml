@@ -22,6 +22,21 @@ description = "Start the dev server and the client in dekit"
 run = "dekit"
 raw = true
 
+# Extra arguments go to the last command, such as `mise run lint --fix` or
+# `mise run test src/server/recipes`.
+[tasks.format]
+description = "Format the code and the docs with oxfmt"
+run = "npm run format"
+
+[tasks.lint]
+description = "Lint the docs with Vale and the code with Oxlint; pass --fix to fix the code"
+depends = ["lint-prose"]
+run = "npm run lint --"
+
+[tasks.test]
+description = "Start the database and run the tests; pass arguments to Vitest"
+run = ["docker compose up --detach --wait db", "npm test --"]
+
 [tasks.clean]
 description = "Remove the npm dependencies and the build output"
 run = "rm -rf node_modules dist build coverage .vite *.tsbuildinfo"

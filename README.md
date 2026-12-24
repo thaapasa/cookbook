@@ -66,6 +66,14 @@ copy of the tasks, so after you edit `dekit.yaml`, run `dekit reload --yes` to t
 Run `mise clean` to remove the npm dependencies and the build output. Run `npm install` to install
 the dependencies again.
 
+mise also has tasks for the checks. They pass extra arguments to the last command:
+
+- `mise run format`: formats the code and the docs.
+- `mise run lint`: checks the docs with Vale and then the code with Oxlint. `mise run lint --fix`
+  also fixes the code and sorts the imports.
+- `mise run test`: starts the local database and runs the tests. For example,
+  `mise run test src/server/recipes` runs only the tests in that folder.
+
 The same commands also run on their own:
 
 - `npm run dev`: the server, restarted on changes. It applies pending migrations at startup.

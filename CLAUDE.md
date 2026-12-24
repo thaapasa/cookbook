@@ -14,12 +14,14 @@ reason and the rejected alternatives.
 
 ## Linting
 
-After editing code, run `npm run lint -- --fix`. It sorts imports and reports the remaining
-problems. Fix every error and warning. Then, run `npm run format` to format code with oxfmt.
+After editing code or docs, run `mise run lint --fix`. It checks the docs with Vale, and then sorts
+the imports and reports the remaining problems in the code. Fix every error and warning. Then, run
+`mise run format` to format the code and the docs with oxfmt.
 
 ## Tests
 
-Run `npm test`. The goal is confidence that the app works, not full coverage.
+Run `mise run test`, which also starts the local database. The goal is confidence that the app
+works, not full coverage.
 
 - No UI tests.
 - Service-level tests are the main focus. They call the server functions against the test database
