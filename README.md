@@ -86,8 +86,10 @@ The same commands also run on their own:
   changes. The tests use the database `<name>_test` next to the database in `DATABASE_URL`, and
   create and migrate it when needed. They need the local database running.
 - `npm run typecheck`: checks types with `tsc`.
-- `npm run lint`: checks the code with ESLint. `npm run lint -- --fix` also sorts imports.
-- `npm run format`: formats files with Prettier. `npm run format:check` only checks them.
+- `npm run lint`: checks the code with [Oxlint](https://oxc.rs/docs/guide/usage/linter.html),
+  including the rules that need type information. `npm run lint -- --fix` also sorts imports.
+- `npm run format`: formats the code and the docs with
+  [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html). `npm run format:check` only checks them.
 - `mise run prose`: checks the docs with [Vale](https://vale.sh/) against the Google developer
   documentation style. `mise run lint-prose` shows only the warnings and errors, and fails if there
   are any.

@@ -1,6 +1,7 @@
 mise
 Vale
-Prettier
+Oxlint
+oxfmt
 dekit
 Hono
 Hetzner

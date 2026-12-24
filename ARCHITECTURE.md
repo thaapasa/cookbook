@@ -314,6 +314,20 @@ Rejected alternatives:
   moment could look the same.
 - A required version in MCP. Agents that don't send it would stop working.
 
+### Oxlint sorts the imports
+
+Oxlint runs `eslint-plugin-simple-import-sort` as a JS plugin, and `npm run lint -- --fix` sorts the
+imports and the exports. The sorted order depends only on the set of imports in a block, so two
+branches that add the same imports can't end up with two different orders.
+
+Rejected alternatives:
+
+- The `sortImports` option of oxfmt. With its default options, it keeps side-effect imports where
+  they are, and it keeps a type import and a value import from the same module in their input order.
+  It never sorts the names inside the braces or the `export ... from` statements.
+- The built-in `sort-imports` rule of Oxlint. It sorts the names inside the braces but not the
+  import statements.
+
 ## Stack
 
 - **Runtime**: Node.js 24 LTS, in the exact version from `mise.toml`. It runs `.ts` files directly
@@ -340,6 +354,10 @@ Rejected alternatives:
 - **Forms**: `react-hook-form` with the Zod resolver.
 - **Images**: stored as files on a mounted volume. The database stores the path. The server resizes
   uploads with `sharp`.
+- **Linting and formatting**: [Oxlint](https://oxc.rs/docs/guide/usage/linter.html) with
+  `oxlint-tsgolint` for the rules that need type information, and
+  [oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for the code and the docs. Oxlint runs
+  `eslint-plugin-simple-import-sort` and `@tanstack/eslint-plugin-query` as JS plugins.
 
 ## Where the code is
 

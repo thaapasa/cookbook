@@ -29,7 +29,7 @@ the open questions.
 
 A file can end with an "Open questions" section for decisions that are not made yet.
 
-After editing a spec, format it with Prettier: `npm run format`.
+After editing a spec, format it with oxfmt: `npm run format`.
 
 ## Areas
 
