@@ -1,4 +1,4 @@
-import type postgres from 'postgres';
+import type postgres from "postgres";
 
 import type {
   AddEntry,
@@ -7,10 +7,10 @@ import type {
   WeekPlanChange,
   WeekPlanEntry,
   WeekPlanSnapshot,
-} from '../../shared/week-plan.ts';
-import { sql } from '../db.ts';
-import { photoUrls } from '../images.ts';
-import type { Author } from '../recipes/repository.ts';
+} from "../../shared/week-plan.ts";
+import { sql } from "../db.ts";
+import { photoUrls } from "../images.ts";
+import type { Author } from "../recipes/repository.ts";
 
 type Tx = postgres.TransactionSql<Record<string, never>>;
 type Db = typeof sql | Tx;
@@ -80,7 +80,7 @@ export async function entryBounds(): Promise<WeekPlanBounds> {
 /** The most changes that one request returns. */
 const maxChanges = 200;
 
-type ChangeRow = Omit<WeekPlanChange, 'at' | 'recipes'> & { at: Date };
+type ChangeRow = Omit<WeekPlanChange, "at" | "recipes"> & { at: Date };
 
 /**
  * Returns the changes to the entries from `from` to `to`, both included, newest
@@ -118,10 +118,10 @@ export async function listChanges(from: string, to: string): Promise<WeekPlanCha
 export async function addEntry(
   input: AddEntry,
   author: Author,
-): Promise<WeekPlanEntry | 'recipe-not-found'> {
+): Promise<WeekPlanEntry | "recipe-not-found"> {
   return sql.begin(async (tx) => {
     await lockPlan(tx);
-    if (input.recipeId && !(await recipeExists(tx, input.recipeId))) return 'recipe-not-found';
+    if (input.recipeId && !(await recipeExists(tx, input.recipeId))) return "recipe-not-found";
     const [{ id }] = await tx<{ id: string }[]>`
       INSERT INTO week_plan_entries (date, position, text, note, recipe_id)
       VALUES (
@@ -143,12 +143,12 @@ export async function updateEntry(
   id: string,
   update: UpdateEntry,
   author: Author,
-): Promise<WeekPlanEntry | 'not-found' | 'recipe-not-found'> {
+): Promise<WeekPlanEntry | "not-found" | "recipe-not-found"> {
   return sql.begin(async (tx) => {
     await lockPlan(tx);
     const before = await readEntry(tx, id);
-    if (!before) return 'not-found';
-    if (update.recipeId && !(await recipeExists(tx, update.recipeId))) return 'recipe-not-found';
+    if (!before) return "not-found";
+    if (update.recipeId && !(await recipeExists(tx, update.recipeId))) return "recipe-not-found";
 
     const recipeId = update.recipeId !== undefined ? update.recipeId : (before.recipe?.id ?? null);
     await tx`

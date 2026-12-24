@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
-import { useMatches, useRouter } from '@tanstack/react-router';
-import { type ReactNode, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useQuery } from "@tanstack/react-query";
+import { useMatches, useRouter } from "@tanstack/react-router";
+import { type ReactNode, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
-import { meQuery } from '../api.ts';
+import { meQuery } from "../api.ts";
 
 /**
  * Shows the pages to logged-in users and sends others to the login page. The routes
@@ -23,14 +23,14 @@ export function LoginGuard({ children }: { children: ReactNode }) {
   // login page, so the guard navigates in an effect, and only from another page.
   useEffect(() => {
     const { pathname, href: redirect } = router.state.location;
-    if (!mustLogin || pathname === '/login') return;
-    void router.navigate({ to: '/login', search: { redirect }, replace: true });
+    if (!mustLogin || pathname === "/login") return;
+    void router.navigate({ to: "/login", search: { redirect }, replace: true });
   }, [mustLogin, router]);
 
   // A failed refetch keeps the old data. The page stays, so that an open form isn't lost.
   if (isPublic || user) return children;
-  if (me.isError) return <PageMessage>{t('common.loadError')}</PageMessage>;
-  return <PageMessage>{t('common.loading')}</PageMessage>;
+  if (me.isError) return <PageMessage>{t("common.loadError")}</PageMessage>;
+  return <PageMessage>{t("common.loading")}</PageMessage>;
 }
 
 export function PageMessage({ children }: { children: string }) {

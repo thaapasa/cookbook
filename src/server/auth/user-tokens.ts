@@ -1,7 +1,7 @@
-import type { User } from '../../shared/auth.ts';
-import type { TokenKind } from '../../shared/profile.ts';
-import { sql } from '../db.ts';
-import { hashToken, newUserToken } from './tokens.ts';
+import type { User } from "../../shared/auth.ts";
+import type { TokenKind } from "../../shared/profile.ts";
+import { sql } from "../db.ts";
+import { hashToken, newUserToken } from "./tokens.ts";
 
 /** Gives the user a new token of the kind, replacing the old one, and returns it. */
 export async function generateToken(userId: string, kind: TokenKind): Promise<string> {

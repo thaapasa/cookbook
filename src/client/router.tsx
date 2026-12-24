@@ -5,26 +5,26 @@ import {
   Outlet,
   redirect,
   useMatches,
-} from '@tanstack/react-router';
-import { z } from 'zod';
+} from "@tanstack/react-router";
+import { z } from "zod";
 
-import { meQuery, recipeListQuery } from './api.ts';
-import { type BackTarget, ExternalSearch } from './back.tsx';
-import { AppHeader } from './components/AppHeader.tsx';
-import { LoginGuard } from './components/LoginGuard.tsx';
-import { CookingPage } from './pages/CookingPage.tsx';
-import { EditorPage } from './pages/EditorPage.tsx';
-import { LoginPage } from './pages/LoginPage.tsx';
-import { ProfilePage } from './pages/ProfilePage.tsx';
-import { RecipeListPage } from './pages/RecipeListPage.tsx';
-import { RecipePage } from './pages/RecipePage.tsx';
-import { SharedCookingPage, SharedRecipePage } from './pages/SharedRecipePage.tsx';
-import { WeekEditPage } from './pages/WeekEditPage.tsx';
-import { WeekPage } from './pages/WeekPage.tsx';
-import { WeekStreamPage } from './pages/WeekStreamPage.tsx';
-import { queryClient } from './query-client.ts';
-import { currentWeekStart, normalizeWeekStart } from './week/dates.ts';
-import { WeekPanelArea } from './week/WeekPanelArea.tsx';
+import { meQuery, recipeListQuery } from "./api.ts";
+import { type BackTarget, ExternalSearch } from "./back.tsx";
+import { AppHeader } from "./components/AppHeader.tsx";
+import { LoginGuard } from "./components/LoginGuard.tsx";
+import { CookingPage } from "./pages/CookingPage.tsx";
+import { EditorPage } from "./pages/EditorPage.tsx";
+import { LoginPage } from "./pages/LoginPage.tsx";
+import { ProfilePage } from "./pages/ProfilePage.tsx";
+import { RecipeListPage } from "./pages/RecipeListPage.tsx";
+import { RecipePage } from "./pages/RecipePage.tsx";
+import { SharedCookingPage, SharedRecipePage } from "./pages/SharedRecipePage.tsx";
+import { WeekEditPage } from "./pages/WeekEditPage.tsx";
+import { WeekPage } from "./pages/WeekPage.tsx";
+import { WeekStreamPage } from "./pages/WeekStreamPage.tsx";
+import { queryClient } from "./query-client.ts";
+import { currentWeekStart, normalizeWeekStart } from "./week/dates.ts";
+import { WeekPanelArea } from "./week/WeekPanelArea.tsx";
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -44,7 +44,7 @@ const MainSearch = z.object({
 /** Pages with the app header. The editor has its own header. */
 const mainRoute = createRoute({
   getParentRoute: () => rootRoute,
-  id: '_main',
+  id: "_main",
   validateSearch: MainSearch,
   component: MainLayout,
 });
@@ -70,7 +70,7 @@ const RecipeListSearch = z.object({
 
 const recipeListRoute = createRoute({
   getParentRoute: () => mainRoute,
-  path: '/',
+  path: "/",
   staticData: { weekPanel: true },
   validateSearch: RecipeListSearch,
   loaderDeps: ({ search }) => ({ q: search.q, tags: search.tags }),
@@ -81,7 +81,7 @@ const recipeListRoute = createRoute({
   // needs no list. If the list fails, such as when the session has ended, the page
   // handles the error.
   loader: async ({ deps, cause }) => {
-    if (cause !== 'enter') return;
+    if (cause !== "enter") return;
     const { user } = await queryClient.ensureQueryData(meQuery);
     if (user) await queryClient.ensureQueryData(recipeListQuery(deps)).catch(() => undefined);
   },
@@ -90,7 +90,7 @@ const recipeListRoute = createRoute({
 
 const recipeRoute = createRoute({
   getParentRoute: () => mainRoute,
-  path: '/recipes/$recipeId',
+  path: "/recipes/$recipeId",
   staticData: { weekPanel: true },
   validateSearch: ExternalSearch,
   component: RecipePage,
@@ -107,7 +107,7 @@ const LoginSearch = z.object({
 
 const loginRoute = createRoute({
   getParentRoute: () => mainRoute,
-  path: '/login',
+  path: "/login",
   staticData: { public: true },
   validateSearch: LoginSearch,
   component: LoginPage,
@@ -115,25 +115,25 @@ const loginRoute = createRoute({
 
 const profileRoute = createRoute({
   getParentRoute: () => mainRoute,
-  path: '/profile',
+  path: "/profile",
   component: ProfilePage,
 });
 
 const newRecipeRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/recipes/new',
+  path: "/recipes/new",
   component: EditorPage,
 });
 
 const editRecipeRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/recipes/$recipeId/edit',
+  path: "/recipes/$recipeId/edit",
   component: EditorPage,
 });
 
 const cookingRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/recipes/$recipeId/cook',
+  path: "/recipes/$recipeId/cook",
   validateSearch: ExternalSearch,
   component: CookingPage,
 });
@@ -141,24 +141,24 @@ const cookingRoute = createRoute({
 /** A recipe that someone shared with a link. These pages don't need a login. */
 const sharedRecipeRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/shared/$token',
+  path: "/shared/$token",
   staticData: { public: true },
   component: SharedRecipePage,
 });
 
 const sharedCookingRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/shared/$token/cook',
+  path: "/shared/$token/cook",
   staticData: { public: true },
   component: SharedCookingPage,
 });
 
 const weekRoute = createRoute({
   getParentRoute: () => mainRoute,
-  path: '/week',
+  path: "/week",
   beforeLoad: () => {
     redirect({
-      to: '/week/$start',
+      to: "/week/$start",
       params: { start: currentWeekStart() },
       replace: true,
       throw: true,
@@ -167,7 +167,7 @@ const weekRoute = createRoute({
 });
 
 /** Sends a date in the middle of a week, or an invalid date, to the start of a week. */
-function checkWeekStart(to: '/week/$start' | '/week/$start/edit') {
+function checkWeekStart(to: "/week/$start" | "/week/$start/edit") {
   return ({ params }: { params: { start: string } }) => {
     const start = normalizeWeekStart(params.start);
     if (start !== params.start) redirect({ to, params: { start }, replace: true, throw: true });
@@ -176,23 +176,23 @@ function checkWeekStart(to: '/week/$start' | '/week/$start/edit') {
 
 const weekViewRoute = createRoute({
   getParentRoute: () => mainRoute,
-  path: '/week/$start',
+  path: "/week/$start",
   staticData: { weekPanel: true },
-  beforeLoad: checkWeekStart('/week/$start'),
+  beforeLoad: checkWeekStart("/week/$start"),
   component: WeekPage,
 });
 
 const weekStreamRoute = createRoute({
   getParentRoute: () => mainRoute,
-  path: '/week/stream',
+  path: "/week/stream",
   staticData: { weekPanel: true },
   component: WeekStreamPage,
 });
 
 const weekEditRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/week/$start/edit',
-  beforeLoad: checkWeekStart('/week/$start/edit'),
+  path: "/week/$start/edit",
+  beforeLoad: checkWeekStart("/week/$start/edit"),
   component: WeekEditPage,
 });
 
@@ -217,7 +217,7 @@ export const router = createRouter({
   scrollRestoration: true,
 });
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;
   }
@@ -229,7 +229,7 @@ declare module '@tanstack/react-router' {
   }
 }
 
-declare module '@tanstack/history' {
+declare module "@tanstack/history" {
   interface HistoryState {
     back?: BackTarget;
   }

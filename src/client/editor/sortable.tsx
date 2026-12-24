@@ -7,12 +7,12 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-} from 'react';
+} from "react";
 
-import { GripIcon } from '../components/icons.tsx';
+import { GripIcon } from "../components/icons.tsx";
 
 /** Marks the element that is shown under the pointer while its handle is dragged. */
-export const dragRowAttribute = 'data-drag-row';
+export const dragRowAttribute = "data-drag-row";
 
 /** Focuses the drag handle of an item after the next render. */
 export function focusHandle(key: string) {
@@ -75,29 +75,29 @@ export function useActiveDragType(): string | null {
 function createGhost(row: HTMLElement, pointerX: number, pointerY: number, scale: number) {
   const rect = row.getBoundingClientRect();
   const ghost = row.cloneNode(true) as HTMLElement;
-  const sources = row.querySelectorAll<HTMLInputElement>('input, textarea, select');
-  ghost.querySelectorAll<HTMLInputElement>('input, textarea, select').forEach((field, i) => {
-    field.value = sources[i]?.value ?? '';
+  const sources = row.querySelectorAll<HTMLInputElement>("input, textarea, select");
+  ghost.querySelectorAll<HTMLInputElement>("input, textarea, select").forEach((field, i) => {
+    field.value = sources[i]?.value ?? "";
   });
-  ghost.querySelectorAll('[id], [data-handle]').forEach((el) => {
-    el.removeAttribute('id');
-    el.removeAttribute('data-handle');
+  ghost.querySelectorAll("[id], [data-handle]").forEach((el) => {
+    el.removeAttribute("id");
+    el.removeAttribute("data-handle");
   });
-  ghost.setAttribute('aria-hidden', 'true');
+  ghost.setAttribute("aria-hidden", "true");
   Object.assign(ghost.style, {
-    position: 'fixed',
+    position: "fixed",
     left: `${rect.left}px`,
     top: `${rect.top}px`,
     width: `${rect.width}px`,
     height: `${rect.height}px`,
-    margin: '0',
-    pointerEvents: 'none',
-    zIndex: '50',
-    opacity: '0.9',
-    boxShadow: '0 8px 24px rgb(0 0 0 / 0.18)',
+    margin: "0",
+    pointerEvents: "none",
+    zIndex: "50",
+    opacity: "0.9",
+    boxShadow: "0 8px 24px rgb(0 0 0 / 0.18)",
     transformOrigin: `${pointerX - rect.left}px ${pointerY - rect.top}px`,
     transform: `scale(${scale})`,
-    transition: 'none',
+    transition: "none",
   });
   document.body.appendChild(ghost);
   return ghost;
@@ -136,16 +136,16 @@ export function useDragSource(options: {
   const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
     if (latest.current.disabled) return;
     lastPointerType.current = e.pointerType;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     const source = e.currentTarget;
-    const control = (e.target as Element).closest('button, input, textarea, select');
+    const control = (e.target as Element).closest("button, input, textarea, select");
     if (control && control !== source && source.contains(control)) return;
     cleanup.current?.();
     dragged.current = false;
     const pointerId = e.pointerId;
     const startX = e.clientX;
     const startY = e.clientY;
-    const waitForPress = e.pointerType === 'touch' && latest.current.longPress;
+    const waitForPress = e.pointerType === "touch" && latest.current.longPress;
     let x = startX;
     let y = startY;
     let ghost: HTMLElement | null = null;
@@ -178,8 +178,8 @@ export function useDragSource(options: {
     const start = () => {
       const row = source.closest<HTMLElement>(`[${dragRowAttribute}]`) ?? source;
       dragged.current = true;
-      document.body.style.userSelect = 'none';
-      document.body.style.cursor = 'grabbing';
+      document.body.style.userSelect = "none";
+      document.body.style.cursor = "grabbing";
       setActiveType(latest.current.type);
       latest.current.onDraggingChange?.(true);
       ghost = createGhost(row, startX, startY, scale);
@@ -219,7 +219,7 @@ export function useDragSource(options: {
       if (ghost && ev.cancelable) ev.preventDefault();
     };
     const onKey = (ev: globalThis.KeyboardEvent) => {
-      if (ev.key === 'Escape' && ghost) {
+      if (ev.key === "Escape" && ghost) {
         ev.preventDefault();
         finish(false);
       }
@@ -229,28 +229,28 @@ export function useDragSource(options: {
     const end = () => {
       cleanup.current = null;
       clearTimeout(pressTimer);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onCancel);
-      window.removeEventListener('keydown', onKey, true);
-      source.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey, true);
+      source.removeEventListener("touchmove", onTouchMove);
       cancelAnimationFrame(scrollFrame);
       target?.setPosition(null);
       if (ghost) {
         ghost.remove();
         ghost = null;
-        document.body.style.userSelect = '';
-        document.body.style.cursor = '';
+        document.body.style.userSelect = "";
+        document.body.style.cursor = "";
         setActiveType(null);
         latest.current.onDraggingChange?.(false);
       }
     };
 
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onCancel);
-    window.addEventListener('keydown', onKey, true);
-    source.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKey, true);
+    source.addEventListener("touchmove", onTouchMove, { passive: false });
     if (waitForPress) pressTimer = window.setTimeout(start, longPressMs);
     cleanup.current = end;
   };
@@ -268,7 +268,7 @@ export function useDragSource(options: {
     // A long press on a touchscreen would open the context menu of a link or a photo. A right-click
     // with a mouse still opens it.
     onContextMenu: (e: ReactMouseEvent<HTMLElement>) => {
-      if (!latest.current.disabled && lastPointerType.current === 'touch') e.preventDefault();
+      if (!latest.current.disabled && lastPointerType.current === "touch") e.preventDefault();
     },
     // The browser's own drag of links and photos would end the pointer events.
     onDragStart: (e: ReactMouseEvent<HTMLElement>) => {
@@ -290,13 +290,13 @@ export function DragHandle(props: {
   onDraggingChange?: (dragging: boolean) => void;
   className?: string;
 }) {
-  const { type, itemKey, label, onStep, onDraggingChange, className = '' } = props;
+  const { type, itemKey, label, onStep, onDraggingChange, className = "" } = props;
   const drag = useDragSource({ type, itemKey, onDraggingChange });
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
       e.preventDefault();
-      onStep(e.key === 'ArrowUp' ? -1 : 1);
+      onStep(e.key === "ArrowUp" ? -1 : 1);
     }
   };
 
@@ -315,7 +315,7 @@ export function DragHandle(props: {
   );
 }
 
-export type DropPosition = 'before' | 'after';
+export type DropPosition = "before" | "after";
 
 /**
  * Makes an element accept dragged items of one or more types. Attach `ref` to
@@ -334,16 +334,16 @@ export function useDropTarget<T extends HTMLElement>(
   useLayoutEffect(() => {
     latest.current = { onDrop, fixedPosition };
   });
-  const typeKey = typeof type === 'string' ? type : type.join(' ');
+  const typeKey = typeof type === "string" ? type : type.join(" ");
 
   useEffect(() => {
     const target: DropTarget = {
-      types: typeKey.split(' '),
+      types: typeKey.split(" "),
       ref,
       positionAt: (clientY) => {
         if (latest.current.fixedPosition) return latest.current.fixedPosition;
         const rect = ref.current?.getBoundingClientRect();
-        return rect && clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+        return rect && clientY < rect.top + rect.height / 2 ? "before" : "after";
       },
       setPosition,
       onDrop: (key, at, droppedType) => latest.current.onDrop(key, at, droppedType),
@@ -364,7 +364,7 @@ export function DropIndicator({ position }: { position: DropPosition | null }) {
     <span
       aria-hidden="true"
       className={`pointer-events-none absolute inset-x-0 h-[3px] rounded-full bg-accent ${
-        position === 'before' ? '-top-[5.5px]' : '-bottom-[5.5px]'
+        position === "before" ? "-top-[5.5px]" : "-bottom-[5.5px]"
       }`}
     />
   );

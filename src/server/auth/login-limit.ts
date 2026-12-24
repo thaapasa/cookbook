@@ -1,4 +1,4 @@
-import type { Context } from 'hono';
+import type { Context } from "hono";
 
 const windowMs = 15 * 60 * 1000;
 /** The longest time that a client must wait after it has used up its attempts. */
@@ -85,9 +85,9 @@ export function resetLoginAttempts(): void {
  * be set by the client and are not used.
  */
 function clientIp(c: Context): string {
-  const forwarded = c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim();
+  const forwarded = c.req.header("x-forwarded-for")?.split(",").at(-1)?.trim();
   if (forwarded) return forwarded;
   const incoming = (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)
     ?.incoming;
-  return incoming?.socket?.remoteAddress ?? 'unknown';
+  return incoming?.socket?.remoteAddress ?? "unknown";
 }

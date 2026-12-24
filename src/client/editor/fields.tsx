@@ -1,10 +1,10 @@
-import type { KeyboardEvent, ReactNode } from 'react';
-import { Checkbox, FieldError, Input, Label, TextArea, TextField } from 'react-aria-components';
-import { Controller, type FieldPath, useFormContext } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import type { KeyboardEvent, ReactNode } from "react";
+import { Checkbox, FieldError, Input, Label, TextArea, TextField } from "react-aria-components";
+import { Controller, type FieldPath, useFormContext } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
-import { errorClass, fieldClass, labelClass, optionalClass } from '../components/fieldStyles.ts';
-import type { EditorValues } from './form.ts';
+import { errorClass, fieldClass, labelClass, optionalClass } from "../components/fieldStyles.ts";
+import type { EditorValues } from "./form.ts";
 
 /** A checkbox with a bold label and a hint below it. */
 export function CheckboxField(props: {
@@ -41,7 +41,7 @@ export function FormTextField(props: {
   placeholder?: string;
   rows?: number;
   autoFocus?: boolean;
-  inputMode?: 'numeric';
+  inputMode?: "numeric";
   className?: string;
   inputClassName?: string;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
@@ -55,8 +55,8 @@ export function FormTextField(props: {
     placeholder,
     inputMode,
     onKeyDown: props.onKeyDown,
-    'data-enter-nav': props.enterNav ? '' : undefined,
-    className: `${fieldClass} ${rows ? 'resize-y leading-normal' : ''} ${props.inputClassName ?? ''}`,
+    "data-enter-nav": props.enterNav ? "" : undefined,
+    className: `${fieldClass} ${rows ? "resize-y leading-normal" : ""} ${props.inputClassName ?? ""}`,
   };
 
   return (
@@ -72,9 +72,9 @@ export function FormTextField(props: {
           autoFocus={autoFocus}
           isInvalid={fieldState.invalid}
           validationBehavior="aria"
-          className={`flex flex-col gap-1.5 ${props.className ?? ''}`}
+          className={`flex flex-col gap-1.5 ${props.className ?? ""}`}
         >
-          <Label className={hideLabel ? 'sr-only' : labelClass}>
+          <Label className={hideLabel ? "sr-only" : labelClass}>
             {label}
             {hint && <span className={optionalClass}> {hint}</span>}
           </Label>
@@ -85,7 +85,7 @@ export function FormTextField(props: {
           )}
           <FieldError className={errorClass}>
             {fieldState.error?.message &&
-              t(`editor.${fieldState.error.message as 'required' | 'wholeMinutes'}`)}
+              t(`editor.${fieldState.error.message as "required" | "wholeMinutes"}`)}
           </FieldError>
         </TextField>
       )}
@@ -100,7 +100,7 @@ export function Section(props: {
   children: ReactNode;
 }) {
   return (
-    <section className={`flex flex-col gap-4 ${props.className ?? ''}`}>
+    <section className={`flex flex-col gap-4 ${props.className ?? ""}`}>
       <div className="flex flex-col gap-1">
         <h2 className="font-display text-[26px] font-bold tracking-[-0.02em]">{props.title}</h2>
         {props.hint && <p className="text-sm text-muted">{props.hint}</p>}

@@ -1,4 +1,4 @@
-import { addDays, weekStart } from '../../shared/week-plan.ts';
+import { addDays, weekStart } from "../../shared/week-plan.ts";
 
 /** How many past weeks one request of the week stream reads. */
 export const streamBatchWeeks = 10;

@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getRouteApi, Link } from '@tanstack/react-router';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { type FormEvent, type ReactNode, useState } from "react";
 import {
   Button,
   Dialog,
@@ -13,10 +13,10 @@ import {
   ModalOverlay,
   TextArea,
   TextField,
-} from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+} from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import type { Recipe } from '../../shared/recipe.ts';
+import type { Recipe } from "../../shared/recipe.ts";
 import {
   addNote,
   deleteRecipe,
@@ -25,14 +25,14 @@ import {
   shareRecipe,
   shareTokenQuery,
   unshareRecipe,
-} from '../api.ts';
-import { BackLink, useBackState, useBackTarget, useGoBack } from '../back.tsx';
+} from "../api.ts";
+import { BackLink, useBackState, useBackTarget, useGoBack } from "../back.tsx";
 import {
   errorClass,
   fieldClass,
   primaryButtonClass,
   secondaryButtonClass,
-} from '../components/fieldStyles.ts';
+} from "../components/fieldStyles.ts";
 import {
   CheckIcon,
   ChevronLeftIcon,
@@ -42,19 +42,19 @@ import {
   PotIcon,
   ShareIcon,
   TrashIcon,
-} from '../components/icons.tsx';
-import { RecipePhoto } from '../components/RecipePhoto.tsx';
-import { RecipeQueryView } from '../components/RecipeQueryView.tsx';
-import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
-import { useCopy } from '../copy.ts';
-import { useFormatDate, useFormatMinutes } from '../format.ts';
+} from "../components/icons.tsx";
+import { RecipePhoto } from "../components/RecipePhoto.tsx";
+import { RecipeQueryView } from "../components/RecipeQueryView.tsx";
+import { UntestedRibbon } from "../components/UntestedRibbon.tsx";
+import { useCopy } from "../copy.ts";
+import { useFormatDate, useFormatMinutes } from "../format.ts";
 
-const route = getRouteApi('/_main/recipes/$recipeId');
+const route = getRouteApi("/_main/recipes/$recipeId");
 
 const cookClass = `${primaryButtonClass} min-h-13 px-6 text-base hover:text-on-ink`;
 
-const sectionHeading = 'font-display text-[26px] font-bold tracking-[-0.02em] sm:text-[28px]';
-const groupHeading = 'text-[13px] font-semibold tracking-[0.08em] text-muted uppercase';
+const sectionHeading = "font-display text-[26px] font-bold tracking-[-0.02em] sm:text-[28px]";
+const groupHeading = "text-[13px] font-semibold tracking-[0.08em] text-muted uppercase";
 
 export function RecipePage() {
   const { t } = useTranslation();
@@ -65,11 +65,11 @@ export function RecipePage() {
   return (
     <RecipeMain>
       <BackLink
-        fallback={{ to: '/' }}
+        fallback={{ to: "/" }}
         className="inline-flex min-h-11 items-center gap-1.5 self-start text-[15px] font-semibold text-muted no-underline hover:text-accent-strong"
       >
         <ChevronLeftIcon />
-        {t(back?.label ?? 'recipe.allRecipes')}
+        {t(back?.label ?? "recipe.allRecipes")}
       </BackLink>
       <RecipeQueryView query={recipe}>{(data) => <RecipeContent recipe={data} />}</RecipeQueryView>
     </RecipeMain>
@@ -86,7 +86,7 @@ export function RecipeMain({ children }: { children: ReactNode }) {
 }
 
 const tagClass =
-  'block rounded-full bg-chip px-3 py-1 text-sm font-medium text-ink no-underline hover:text-accent-strong';
+  "block rounded-full bg-chip px-3 py-1 text-sm font-medium text-ink no-underline hover:text-accent-strong";
 
 /**
  * The content of the recipe page. With `shareToken`, the page is the shared link of
@@ -98,16 +98,16 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
   const backState = useBackState();
   const formatMinutes = useFormatMinutes();
   const facts = [
-    { label: t('recipe.servings'), value: recipe.servings },
+    { label: t("recipe.servings"), value: recipe.servings },
     {
-      label: t('recipe.activeTime'),
+      label: t("recipe.activeTime"),
       value: recipe.activeMinutes !== null ? formatMinutes(recipe.activeMinutes) : null,
     },
     {
-      label: t('recipe.totalTime'),
+      label: t("recipe.totalTime"),
       value: recipe.totalMinutes !== null ? formatMinutes(recipe.totalMinutes) : null,
     },
-    { label: t('recipe.source'), value: recipe.source && <Source source={recipe.source} /> },
+    { label: t("recipe.source"), value: recipe.source && <Source source={recipe.source} /> },
   ].filter((f) => f.value);
 
   // Steps are numbered across groups.
@@ -163,7 +163,7 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
                   className={cookClass}
                 >
                   <PotIcon />
-                  {t('recipe.cook')}
+                  {t("recipe.cook")}
                 </Link>
               ) : (
                 <Link
@@ -173,7 +173,7 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
                   className={cookClass}
                 >
                   <PotIcon />
-                  {t('recipe.cook')}
+                  {t("recipe.cook")}
                 </Link>
               )}
               {!shareToken && (
@@ -185,7 +185,7 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
                     className={`${secondaryButtonClass} min-h-13 px-5 text-base hover:text-ink`}
                   >
                     <PencilIcon />
-                    {t('recipe.edit')}
+                    {t("recipe.edit")}
                   </Link>
                   <ShareRecipeButton recipe={recipe} />
                   <DeleteRecipeButton recipe={recipe} />
@@ -197,7 +197,7 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
             <RecipePhoto
               recipeId={recipe.id}
               photo={recipe.photo}
-              label={t('recipe.photo')}
+              label={t("recipe.photo")}
               iconSize={56}
               className="sm:rounded-3xl"
             />
@@ -209,7 +209,7 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
 
       <div className="grid items-start gap-x-14 gap-y-10 border-t border-line pt-7 @5xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section className="flex min-w-0 flex-col gap-6 @5xl:max-w-125">
-          <h2 className={sectionHeading}>{t('recipe.ingredients')}</h2>
+          <h2 className={sectionHeading}>{t("recipe.ingredients")}</h2>
           {recipe.ingredientGroups.map((group, g) => (
             <div key={g} className="flex flex-col gap-2.5 @5xl:gap-1.5">
               {group.name && <h3 className={groupHeading}>{group.name}</h3>}
@@ -236,7 +236,7 @@ export function RecipeContent({ recipe, shareToken }: { recipe: Recipe; shareTok
         </section>
 
         <section className="flex min-w-0 flex-col gap-6">
-          <h2 className={sectionHeading}>{t('recipe.steps')}</h2>
+          <h2 className={sectionHeading}>{t("recipe.steps")}</h2>
           {recipe.stepGroups.map((group, g) => (
             <div key={g} className="flex flex-col gap-4">
               {group.name && <h3 className={groupHeading}>{group.name}</h3>}
@@ -277,11 +277,11 @@ function DeleteRecipeButton({ recipe }: { recipe: Recipe }) {
   const remove = useMutation({
     mutationFn: () => deleteRecipe(recipe.id),
     onSuccess: async () => {
-      await goBack({ to: '/' });
+      await goBack({ to: "/" });
       queryClient.removeQueries(recipeQuery(recipe.id));
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['recipes'] }),
-        queryClient.invalidateQueries({ queryKey: ['tags'] }),
+        queryClient.invalidateQueries({ queryKey: ["recipes"] }),
+        queryClient.invalidateQueries({ queryKey: ["tags"] }),
       ]);
     },
   });
@@ -292,7 +292,7 @@ function DeleteRecipeButton({ recipe }: { recipe: Recipe }) {
         className={`${secondaryButtonClass} min-h-13 px-5 text-base hover:bg-danger-soft hover:text-accent-strong`}
       >
         <TrashIcon />
-        {t('recipe.delete')}
+        {t("recipe.delete")}
       </Button>
       <ModalOverlay className="fixed inset-0 z-50 grid place-items-center bg-scrim p-4">
         <Modal className="w-full max-w-md rounded-3xl bg-card p-6 shadow-xl">
@@ -300,15 +300,15 @@ function DeleteRecipeButton({ recipe }: { recipe: Recipe }) {
             {({ close }) => (
               <>
                 <Heading slot="title" className="font-display text-2xl font-bold">
-                  {t('recipe.deleteTitle')}
+                  {t("recipe.deleteTitle")}
                 </Heading>
                 <p className="text-pretty text-ink-soft">
-                  {t('recipe.deleteConfirm', { title: recipe.title })}
+                  {t("recipe.deleteConfirm", { title: recipe.title })}
                 </p>
-                {remove.isError && <p className={errorClass}>{t('recipe.deleteError')}</p>}
+                {remove.isError && <p className={errorClass}>{t("recipe.deleteError")}</p>}
                 <div className="flex flex-wrap justify-end gap-2.5 pt-2">
                   <Button onPress={close} className={secondaryButtonClass}>
-                    {t('recipe.deleteCancel')}
+                    {t("recipe.deleteCancel")}
                   </Button>
                   <Button
                     onPress={() => remove.mutate()}
@@ -316,7 +316,7 @@ function DeleteRecipeButton({ recipe }: { recipe: Recipe }) {
                     className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-danger px-5.5 text-[15px] font-semibold text-white data-disabled:cursor-default data-disabled:opacity-50"
                   >
                     <TrashIcon />
-                    {t('recipe.deleteSubmit')}
+                    {t("recipe.deleteSubmit")}
                   </Button>
                 </div>
               </>
@@ -329,7 +329,7 @@ function DeleteRecipeButton({ recipe }: { recipe: Recipe }) {
 }
 
 const textButtonClass =
-  'inline-flex min-h-11 cursor-pointer items-center px-3 text-[15px] font-semibold text-muted hover:text-accent-strong data-disabled:cursor-default data-disabled:opacity-50';
+  "inline-flex min-h-11 cursor-pointer items-center px-3 text-[15px] font-semibold text-muted hover:text-accent-strong data-disabled:cursor-default data-disabled:opacity-50";
 
 function ShareRecipeButton({ recipe }: { recipe: Recipe }) {
   const { t } = useTranslation();
@@ -337,7 +337,7 @@ function ShareRecipeButton({ recipe }: { recipe: Recipe }) {
     <DialogTrigger>
       <Button className={`${secondaryButtonClass} min-h-13 px-5 text-base hover:text-ink`}>
         <LinkIcon />
-        {t('recipe.share')}
+        {t("recipe.share")}
       </Button>
       <ModalOverlay className="fixed inset-0 z-50 grid place-items-center bg-scrim p-4">
         <Modal className="w-full max-w-180 rounded-3xl bg-card p-6 shadow-xl">
@@ -371,19 +371,19 @@ function ShareDialogContent({ recipe, close }: { recipe: Recipe; close: () => vo
   return (
     <>
       <Heading slot="title" className="font-display text-2xl font-bold">
-        {t('recipe.shareTitle')}
+        {t("recipe.shareTitle")}
       </Heading>
       {share.isPending ? (
-        <p className="text-muted">{t('common.loading')}</p>
+        <p className="text-muted">{t("common.loading")}</p>
       ) : share.isError ? (
-        <p className={errorClass}>{t('common.loadError')}</p>
+        <p className={errorClass}>{t("common.loadError")}</p>
       ) : (
         <p className="text-pretty text-ink-soft">
-          {token ? t('recipe.shareInfo') : t('recipe.shareCreateInfo', { title: recipe.title })}
+          {token ? t("recipe.shareInfo") : t("recipe.shareCreateInfo", { title: recipe.title })}
         </p>
       )}
       {token && <ShareLink url={sharedRecipeUrl(token)} title={recipe.title} />}
-      {(create.isError || stop.isError) && <p className={errorClass}>{t('recipe.shareError')}</p>}
+      {(create.isError || stop.isError) && <p className={errorClass}>{t("recipe.shareError")}</p>}
       <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
         {token ? (
           <>
@@ -392,16 +392,16 @@ function ShareDialogContent({ recipe, close }: { recipe: Recipe; close: () => vo
               isDisabled={busy}
               className={`${textButtonClass} mr-auto`}
             >
-              {t('recipe.shareStop')}
+              {t("recipe.shareStop")}
             </Button>
             <Button onPress={close} className={primaryButtonClass}>
-              {t('recipe.shareDone')}
+              {t("recipe.shareDone")}
             </Button>
           </>
         ) : (
           <>
             <Button onPress={close} className={secondaryButtonClass}>
-              {t('recipe.shareClose')}
+              {t("recipe.shareClose")}
             </Button>
             {share.isSuccess && (
               <Button
@@ -410,7 +410,7 @@ function ShareDialogContent({ recipe, close }: { recipe: Recipe; close: () => vo
                 className={primaryButtonClass}
               >
                 <LinkIcon />
-                {t('recipe.shareCreate')}
+                {t("recipe.shareCreate")}
               </Button>
             )}
           </>
@@ -421,21 +421,21 @@ function ShareDialogContent({ recipe, close }: { recipe: Recipe; close: () => vo
 }
 
 const linkFieldClass = fieldClass
-  .replace('bg-card', 'bg-paper')
-  .replace('text-base text-ink', 'text-[15px] text-ink-soft');
+  .replace("bg-card", "bg-paper")
+  .replace("text-base text-ink", "text-[15px] text-ink-soft");
 
 /** The shared link, with buttons that copy it and open the share sheet of the device. */
 function ShareLink({ url, title }: { url: string; title: string }) {
   const { t } = useTranslation();
   const { canCopy, copied, copy } = useCopy();
   // Safari and Chrome on phones and tablets have a share sheet. Most desktop browsers don't.
-  const canShare = typeof navigator.share === 'function';
+  const canShare = typeof navigator.share === "function";
   // Closing the share sheet without sharing fails the call, which isn't an error here.
   const openShareSheet = () => navigator.share({ title, url }).catch(() => undefined);
 
   return (
     <div className="flex flex-col items-end gap-3">
-      <TextField value={url} isReadOnly aria-label={t('recipe.shareLink')} className="w-full">
+      <TextField value={url} isReadOnly aria-label={t("recipe.shareLink")} className="w-full">
         <Input className={linkFieldClass} onFocus={(e) => e.currentTarget.select()} />
       </TextField>
       {(canCopy || canShare) && (
@@ -444,13 +444,13 @@ function ShareLink({ url, title }: { url: string; title: string }) {
             // The width fits both texts, so that the buttons don't move when the text changes.
             <Button onPress={() => copy(url)} className={`${secondaryButtonClass} min-w-34`}>
               {copied ? <CheckIcon /> : <CopyIcon />}
-              {copied ? t('recipe.shareCopied') : t('recipe.shareCopy')}
+              {copied ? t("recipe.shareCopied") : t("recipe.shareCopy")}
             </Button>
           )}
           {canShare && (
             <Button onPress={() => void openShareSheet()} className={secondaryButtonClass}>
               <ShareIcon />
-              {t('recipe.shareSheet')}
+              {t("recipe.shareSheet")}
             </Button>
           )}
         </div>
@@ -461,7 +461,7 @@ function ShareLink({ url, title }: { url: string; title: string }) {
 
 function Source({ source }: { source: string }) {
   const url = URL.parse(source);
-  if (url && (url.protocol === 'http:' || url.protocol === 'https:')) {
+  if (url && (url.protocol === "http:" || url.protocol === "https:")) {
     return (
       <a
         href={url.href}
@@ -469,7 +469,7 @@ function Source({ source }: { source: string }) {
         rel="noreferrer"
         className="text-accent-strong underline-offset-3"
       >
-        {url.hostname.replace(/^www\./, '')}
+        {url.hostname.replace(/^www\./, "")}
       </a>
     );
   }
@@ -488,10 +488,10 @@ function Notes({ recipe, canAdd }: { recipe: Recipe; canAdd: boolean }) {
     >
       <div className="flex flex-wrap items-baseline gap-3">
         <h2 id="notes-heading" className={sectionHeading}>
-          {t('recipe.notes')}
+          {t("recipe.notes")}
         </h2>
         <span className="text-[15px] text-muted">
-          {t('recipe.noteCount', { count: recipe.notes.length })}
+          {t("recipe.noteCount", { count: recipe.notes.length })}
         </span>
       </div>
       {recipe.notes.length ? (
@@ -520,7 +520,7 @@ function Notes({ recipe, canAdd }: { recipe: Recipe; canAdd: boolean }) {
           ))}
         </ul>
       ) : (
-        <p className="text-muted">{t('recipe.noNotes')}</p>
+        <p className="text-muted">{t("recipe.noNotes")}</p>
       )}
       {canAdd && <NoteForm recipeId={recipe.id} />}
     </section>
@@ -530,11 +530,11 @@ function Notes({ recipe, canAdd }: { recipe: Recipe; canAdd: boolean }) {
 function NoteForm({ recipeId }: { recipeId: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [text, setText] = useState('');
+  const [text, setText] = useState("");
   const save = useMutation({
     mutationFn: () => addNote(recipeId, { text }),
     onSuccess: async () => {
-      setText('');
+      setText("");
       await queryClient.invalidateQueries(recipeQuery(recipeId));
     },
   });
@@ -547,20 +547,20 @@ function NoteForm({ recipeId }: { recipeId: string }) {
   return (
     <Form onSubmit={onSubmit} className="flex flex-col gap-2.5">
       <TextField value={text} onChange={setText} className="flex flex-col gap-1.5">
-        <Label className="text-sm font-semibold text-ink-soft">{t('recipe.addNote')}</Label>
+        <Label className="text-sm font-semibold text-ink-soft">{t("recipe.addNote")}</Label>
         <TextArea
           rows={2}
-          placeholder={t('recipe.notePlaceholder')}
+          placeholder={t("recipe.notePlaceholder")}
           className="w-full resize-y rounded-xl border border-field bg-card px-3.5 py-3 leading-normal focus:border-accent focus:outline-2 focus:outline-offset-1 focus:outline-accent"
         />
       </TextField>
-      {save.isError && <p className="text-sm text-accent-strong">{t('recipe.saveNoteError')}</p>}
+      {save.isError && <p className="text-sm text-accent-strong">{t("recipe.saveNoteError")}</p>}
       <Button
         type="submit"
         isDisabled={!text.trim() || save.isPending}
         className="min-h-11 cursor-pointer self-end rounded-full bg-ink px-5.5 text-[15px] font-semibold text-on-ink data-disabled:cursor-default data-disabled:opacity-50"
       >
-        {t('recipe.saveNote')}
+        {t("recipe.saveNote")}
       </Button>
     </Form>
   );

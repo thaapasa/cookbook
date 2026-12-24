@@ -1,22 +1,22 @@
 // Generates a personal MCP token for a user and replaces the old one.
 // Usage: npm run mcp-token -- <username> [--sql]
 // --sql prints an SQL statement for manual use instead of writing to the database.
-import { parseArgs } from 'node:util';
+import { parseArgs } from "node:util";
 
-import { newUserToken } from './auth/tokens.ts';
-import { sqlBytes, sqlString } from './sql-literal.ts';
+import { newUserToken } from "./auth/tokens.ts";
+import { sqlBytes, sqlString } from "./sql-literal.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { sql: { type: 'boolean', default: false } },
+  options: { sql: { type: "boolean", default: false } },
 });
 const [username] = positionals;
 if (!username || positionals.length > 1) {
-  console.error('Usage: npm run mcp-token -- <username> [--sql]');
+  console.error("Usage: npm run mcp-token -- <username> [--sql]");
   process.exit(1);
 }
 
-const { token, hash, lastChars } = newUserToken('mcp');
+const { token, hash, lastChars } = newUserToken("mcp");
 
 if (values.sql) {
   console.log(
@@ -27,7 +27,7 @@ if (values.sql) {
   );
 } else {
   // Imported here, so that --sql works without DATABASE_URL.
-  const { sql } = await import('./db.ts');
+  const { sql } = await import("./db.ts");
   const updated = await sql`
     INSERT INTO user_tokens (user_id, kind, token_hash, last_chars)
     SELECT id, 'mcp', ${hash}, ${lastChars} FROM users WHERE username = ${username}

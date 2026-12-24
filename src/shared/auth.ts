@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const LoginRequest = z.object({
   username: z.string().trim().min(1),

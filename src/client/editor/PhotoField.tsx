@@ -1,10 +1,10 @@
-import { Button, FileTrigger } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { Button, FileTrigger } from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import { labelClass, secondaryButtonClass } from '../components/fieldStyles.ts';
-import { UploadIcon } from '../components/icons.tsx';
-import { RecipePhoto } from '../components/RecipePhoto.tsx';
-import { CheckboxField } from './fields.tsx';
+import { labelClass, secondaryButtonClass } from "../components/fieldStyles.ts";
+import { UploadIcon } from "../components/icons.tsx";
+import { RecipePhoto } from "../components/RecipePhoto.tsx";
+import { CheckboxField } from "./fields.tsx";
 
 /** The photo of the recipe. The new file or the removal is saved with the recipe. */
 export function PhotoField(props: {
@@ -23,7 +23,7 @@ export function PhotoField(props: {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className={labelClass}>{t('editor.photo')}</span>
+      <span className={labelClass}>{t("editor.photo")}</span>
       <RecipePhoto
         recipeId={recipeId}
         photo={url ? { url, sizes: [], illustration } : null}
@@ -32,7 +32,7 @@ export function PhotoField(props: {
       />
       <div className="flex flex-wrap gap-2">
         <FileTrigger
-          acceptedFileTypes={['image/*']}
+          acceptedFileTypes={["image/*"]}
           onSelect={(files) => {
             const selected = files?.[0];
             if (selected) onSelect(selected);
@@ -40,7 +40,7 @@ export function PhotoField(props: {
         >
           <Button className={`${secondaryButtonClass} px-4`}>
             <UploadIcon />
-            {url ? t('editor.changePhoto') : t('editor.addPhoto')}
+            {url ? t("editor.changePhoto") : t("editor.addPhoto")}
           </Button>
         </FileTrigger>
         {url && (
@@ -48,14 +48,14 @@ export function PhotoField(props: {
             onPress={onRemove}
             className="min-h-11 cursor-pointer px-3.5 text-[15px] font-semibold text-accent-strong"
           >
-            {t('editor.removePhoto')}
+            {t("editor.removePhoto")}
           </Button>
         )}
       </div>
       {url && (
         <CheckboxField
-          label={t('editor.illustration')}
-          hint={t('editor.illustrationHint')}
+          label={t("editor.illustration")}
+          hint={t("editor.illustrationHint")}
           isSelected={illustration}
           onChange={onIllustrationChange}
         />

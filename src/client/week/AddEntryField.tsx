@@ -1,18 +1,18 @@
-import { type KeyboardEvent, useState } from 'react';
-import { ComboBox, Input, ListBox, ListBoxItem, Popover, Separator } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { type KeyboardEvent, useState } from "react";
+import { ComboBox, Input, ListBox, ListBoxItem, Popover, Separator } from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import type { RecipeSummary } from '../../shared/recipe.ts';
-import { PlusIcon, TextLinesIcon } from '../components/icons.tsx';
+import type { RecipeSummary } from "../../shared/recipe.ts";
+import { PlusIcon, TextLinesIcon } from "../components/icons.tsx";
 import {
   optionClass,
   RecipeOption,
   suggestionsPopoverClass,
   useMenuFollowsInput,
   useRecipeSuggestions,
-} from './RecipeSearch.tsx';
+} from "./RecipeSearch.tsx";
 
-const textKey = 'add-as-text';
+const textKey = "add-as-text";
 
 /**
  * A field that adds an entry. It suggests matching recipes, and Enter adds the
@@ -31,13 +31,13 @@ export function AddEntryField(props: {
 }) {
   const { label, onAddRecipe, onAddText, compact, placeholder, autoFocus, onClose } = props;
   const { t } = useTranslation();
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const matches = useRecipeSuggestions(input);
 
   const addText = () => {
     const text = input.trim();
     if (text) onAddText(text);
-    setInput('');
+    setInput("");
   };
 
   return (
@@ -51,7 +51,7 @@ export function AddEntryField(props: {
         const recipe = matches.find((r) => r.id === key);
         if (recipe) {
           onAddRecipe(recipe);
-          setInput('');
+          setInput("");
         } else if (key === textKey) addText();
       }}
       allowsCustomValue
@@ -70,7 +70,7 @@ export function AddEntryField(props: {
       />
       <Popover placement="bottom start" className={suggestionsPopoverClass}>
         <ListBox
-          aria-label={t('weekEdit.suggestions')}
+          aria-label={t("weekEdit.suggestions")}
           className="flex flex-col gap-0.5 outline-none"
         >
           {matches.map((recipe) => (
@@ -86,7 +86,7 @@ export function AddEntryField(props: {
                 <TextLinesIcon size={16} />
               </span>
               <span className="truncate">
-                {t('weekEdit.addText')} <strong className="font-semibold">“{input.trim()}”</strong>
+                {t("weekEdit.addText")} <strong className="font-semibold">“{input.trim()}”</strong>
               </span>
               <span className="text-[13px] text-muted">Enter</span>
             </ListBoxItem>
@@ -113,12 +113,12 @@ function EntryInput(props: {
   const { t } = useTranslation();
   const state = useMenuFollowsInput(matchCount);
   const onKeyDownCapture = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && state?.selectionManager.focusedKey == null) {
+    if (e.key === "Enter" && state?.selectionManager.focusedKey == null) {
       e.preventDefault();
       e.stopPropagation();
       state?.close();
       onEnter();
-    } else if (e.key === 'Escape' && onEscape && !state?.isOpen) {
+    } else if (e.key === "Escape" && onEscape && !state?.isOpen) {
       e.preventDefault();
       e.stopPropagation();
       onEscape();
@@ -128,14 +128,14 @@ function EntryInput(props: {
   return (
     <div onKeyDownCapture={onKeyDownCapture} className="relative">
       <PlusIcon
-        className={`pointer-events-none absolute left-3.5 text-faint ${compact ? 'top-3' : 'top-3.25'}`}
+        className={`pointer-events-none absolute left-3.5 text-faint ${compact ? "top-3" : "top-3.25"}`}
       />
       {/* Without the hint, Android shows a Next key that moves to the next field without Enter. */}
       <Input
         enterKeyHint="enter"
-        placeholder={placeholder ?? t('weekEdit.addPlaceholder')}
+        placeholder={placeholder ?? t("weekEdit.addPlaceholder")}
         autoFocus={autoFocus}
-        className={`${compact ? 'min-h-10.5 py-2' : 'min-h-11 py-2.25'} w-full rounded-xl border border-dashed border-field bg-field-soft pr-3.5 pl-10 text-base text-ink focus:border-accent focus:border-solid focus:outline-2 focus:outline-offset-1 focus:outline-accent`}
+        className={`${compact ? "min-h-10.5 py-2" : "min-h-11 py-2.25"} w-full rounded-xl border border-dashed border-field bg-field-soft pr-3.5 pl-10 text-base text-ink focus:border-accent focus:border-solid focus:outline-2 focus:outline-offset-1 focus:outline-accent`}
       />
     </div>
   );

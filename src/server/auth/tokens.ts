@@ -1,19 +1,19 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from "node:crypto";
 
-import type { TokenKind } from '../../shared/profile.ts';
+import type { TokenKind } from "../../shared/profile.ts";
 
 /** Returns a new random token. */
 export function newToken(): string {
-  return randomBytes(32).toString('base64url');
+  return randomBytes(32).toString("base64url");
 }
 
 /** The database stores this hash instead of the token. */
 export function hashToken(token: string): Buffer {
-  return createHash('sha256').update(token).digest();
+  return createHash("sha256").update(token).digest();
 }
 
 // The prefix tells the kind of a token, also to a secret scanner.
-const tokenPrefixes: Record<TokenKind, string> = { mcp: 'ckb_mcp_', integration: 'ckb_int_' };
+const tokenPrefixes: Record<TokenKind, string> = { mcp: "ckb_mcp_", integration: "ckb_int_" };
 
 /** The page shows this many characters from the end of a token, to tell tokens apart. */
 const shownChars = 4;

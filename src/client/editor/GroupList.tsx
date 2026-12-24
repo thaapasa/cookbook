@@ -1,9 +1,9 @@
-import { type ReactNode, useState } from 'react';
-import { Button, Input, Label, TextField } from 'react-aria-components';
-import { Controller, type PathValue, useFormContext, useWatch } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { type ReactNode, useState } from "react";
+import { Button, Input, Label, TextField } from "react-aria-components";
+import { Controller, type PathValue, useFormContext, useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
-import { TrashIcon } from '../components/icons.tsx';
+import { TrashIcon } from "../components/icons.tsx";
 import {
   type EditorValues,
   type ItemPosition,
@@ -11,16 +11,16 @@ import {
   moveItem,
   newKey,
   stepItem,
-} from './form.ts';
+} from "./form.ts";
 import {
   DragHandle,
   dragRowAttribute,
   DropIndicator,
   focusHandle,
   useDropTarget,
-} from './sortable.tsx';
+} from "./sortable.tsx";
 
-type ListName = 'ingredientGroups' | 'stepGroups';
+type ListName = "ingredientGroups" | "stepGroups";
 type Item = { key: string };
 type Group<T extends Item> = { key: string; name: string; items: T[] };
 
@@ -109,12 +109,12 @@ export function GroupList<T extends Item, N extends ListName>(props: {
   };
   const addGroup = () => {
     const key = newKey();
-    update([...current(), { key, name: '', items: [newItem()] }]);
+    update([...current(), { key, name: "", items: [newItem()] }]);
     setFocusKey(key);
   };
   const removeGroup = (group: number) => update(current().filter((_, i) => i !== group));
 
-  const List = ordered ? 'ol' : 'ul';
+  const List = ordered ? "ol" : "ul";
 
   return (
     <>
@@ -126,15 +126,15 @@ export function GroupList<T extends Item, N extends ListName>(props: {
           <GroupHeader
             type={groupType}
             groupKey={group.key}
-            onDrop={(key, position) => dropGroup(key, position === 'before' ? g : g + 1)}
+            onDrop={(key, position) => dropGroup(key, position === "before" ? g : g + 1)}
           >
             <DragHandle
               type={groupType}
               itemKey={group.key}
               label={
                 group.name
-                  ? t('editor.moveGroup', { name: group.name })
-                  : t('editor.moveGroupEmpty')
+                  ? t("editor.moveGroup", { name: group.name })
+                  : t("editor.moveGroupEmpty")
               }
               onStep={(direction) => stepGroup(group.key, direction)}
             />
@@ -149,10 +149,10 @@ export function GroupList<T extends Item, N extends ListName>(props: {
                   autoFocus={focusKey === group.key}
                   className="max-w-80 min-w-0 flex-1"
                 >
-                  <Label className="sr-only">{t('editor.groupName')}</Label>
+                  <Label className="sr-only">{t("editor.groupName")}</Label>
                   <Input
                     ref={field.ref}
-                    placeholder={t('editor.groupNamePlaceholder')}
+                    placeholder={t("editor.groupNamePlaceholder")}
                     className="min-h-11 w-full rounded-xl border border-field bg-card px-3.5 py-2 font-semibold focus:border-accent focus:outline-2 focus:outline-offset-1 focus:outline-accent"
                   />
                 </TextField>
@@ -162,13 +162,13 @@ export function GroupList<T extends Item, N extends ListName>(props: {
               onPress={() => removeGroup(g)}
               aria-label={
                 group.name
-                  ? t('editor.removeGroupNamed', { name: group.name })
-                  : t('editor.removeGroup')
+                  ? t("editor.removeGroupNamed", { name: group.name })
+                  : t("editor.removeGroup")
               }
               className="ml-auto inline-flex min-h-11 flex-none cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-danger-soft hover:text-accent-strong"
             >
               <TrashIcon size={16} />
-              <span className="hidden sm:inline">{t('editor.removeGroup')}</span>
+              <span className="hidden sm:inline">{t("editor.removeGroup")}</span>
             </Button>
           </GroupHeader>
           {columns}
@@ -178,7 +178,7 @@ export function GroupList<T extends Item, N extends ListName>(props: {
                 key={item.key}
                 type={itemType}
                 onDrop={(key, position) =>
-                  dropItem(key, { group: g, index: position === 'before' ? i : i + 1 })
+                  dropItem(key, { group: g, index: position === "before" ? i : i + 1 })
                 }
               >
                 {(onDraggingChange) =>
@@ -225,12 +225,12 @@ export function GroupList<T extends Item, N extends ListName>(props: {
 function GroupHeader(props: {
   type: string;
   groupKey: string;
-  onDrop: (key: string, position: 'before' | 'after') => void;
+  onDrop: (key: string, position: "before" | "after") => void;
   children: ReactNode;
 }) {
   const { ref, position } = useDropTarget<HTMLDivElement>(props.type, props.onDrop);
   return (
-    <div ref={ref} {...{ [dragRowAttribute]: '' }} className="relative flex items-center gap-1.5">
+    <div ref={ref} {...{ [dragRowAttribute]: "" }} className="relative flex items-center gap-1.5">
       {props.children}
       <DropIndicator position={position} />
     </div>
@@ -239,7 +239,7 @@ function GroupHeader(props: {
 
 function ItemRow(props: {
   type: string;
-  onDrop: (key: string, position: 'before' | 'after') => void;
+  onDrop: (key: string, position: "before" | "after") => void;
   children: (onDraggingChange: (dragging: boolean) => void) => ReactNode;
 }) {
   const { ref, position } = useDropTarget<HTMLLIElement>(props.type, props.onDrop);
@@ -247,8 +247,8 @@ function ItemRow(props: {
   return (
     <li
       ref={ref}
-      {...{ [dragRowAttribute]: '' }}
-      className={`relative rounded-xl bg-card ${dragging ? 'opacity-40' : ''}`}
+      {...{ [dragRowAttribute]: "" }}
+      className={`relative rounded-xl bg-card ${dragging ? "opacity-40" : ""}`}
     >
       {props.children(setDragging)}
       <DropIndicator position={position} />
@@ -262,7 +262,7 @@ function AddItemButton(props: {
   onPress: () => void;
   children: ReactNode;
 }) {
-  const { ref, position } = useDropTarget<HTMLDivElement>(props.type, props.onDrop, 'before');
+  const { ref, position } = useDropTarget<HTMLDivElement>(props.type, props.onDrop, "before");
   return (
     <div ref={ref} className="relative self-stretch">
       <Button

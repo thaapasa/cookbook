@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type FormEvent, type ReactNode, useState } from "react";
 import {
   Button,
   Dialog,
@@ -11,10 +11,10 @@ import {
   Modal,
   ModalOverlay,
   TextField,
-} from 'react-aria-components';
-import { Trans, useTranslation } from 'react-i18next';
+} from "react-aria-components";
+import { Trans, useTranslation } from "react-i18next";
 
-import type { Profile, TokenKind } from '../../shared/profile.ts';
+import type { Profile, TokenKind } from "../../shared/profile.ts";
 import {
   ApiError,
   generateToken,
@@ -22,34 +22,34 @@ import {
   profileQuery,
   resetPassword,
   updateProfile,
-} from '../api.ts';
+} from "../api.ts";
 import {
   errorClass,
   fieldClass,
   labelClass,
   primaryButtonClass,
   secondaryButtonClass,
-} from '../components/fieldStyles.ts';
-import { CheckIcon, CopyIcon } from '../components/icons.tsx';
-import { PageMessage } from '../components/LoginGuard.tsx';
-import { PasswordField } from '../components/PasswordField.tsx';
-import { useCopy } from '../copy.ts';
-import { useFormatDate } from '../format.ts';
+} from "../components/fieldStyles.ts";
+import { CheckIcon, CopyIcon } from "../components/icons.tsx";
+import { PageMessage } from "../components/LoginGuard.tsx";
+import { PasswordField } from "../components/PasswordField.tsx";
+import { useCopy } from "../copy.ts";
+import { useFormatDate } from "../format.ts";
 
-const cardClass = 'flex flex-col gap-3.5 rounded-[20px] border border-line-soft bg-card p-5.5';
-const cardHeading = 'font-display text-[19px] font-bold tracking-[-0.01em]';
-const monoClass = 'font-mono text-[15px]';
+const cardClass = "flex flex-col gap-3.5 rounded-[20px] border border-line-soft bg-card p-5.5";
+const cardHeading = "font-display text-[19px] font-bold tracking-[-0.01em]";
+const monoClass = "font-mono text-[15px]";
 
 export function ProfilePage() {
   const { t } = useTranslation();
   const profile = useQuery(profileQuery);
 
-  if (profile.isPending) return <PageMessage>{t('common.loading')}</PageMessage>;
-  if (profile.isError) return <PageMessage>{t('common.loadError')}</PageMessage>;
+  if (profile.isPending) return <PageMessage>{t("common.loading")}</PageMessage>;
+  if (profile.isError) return <PageMessage>{t("common.loadError")}</PageMessage>;
   return (
     <main className="mx-auto flex max-w-290 flex-col gap-5 px-4 pt-12 pb-20 *:max-w-128 sm:px-6">
       <h1 className="mb-1.5 font-display text-[clamp(34px,5vw,46px)] leading-[1.05] font-bold tracking-[-0.03em]">
-        {t('profile.heading')}
+        {t("profile.heading")}
       </h1>
       <NameCard profile={profile.data} />
       <PasswordCard profile={profile.data} />
@@ -79,7 +79,7 @@ function NameCard({ profile }: { profile: Profile }) {
 
   return (
     <section className={cardClass}>
-      <h2 className={cardHeading}>{t('profile.name')}</h2>
+      <h2 className={cardHeading}>{t("profile.name")}</h2>
       <p className="text-ink-soft">
         <Trans
           i18nKey="profile.created"
@@ -98,12 +98,12 @@ function NameCard({ profile }: { profile: Profile }) {
           maxLength={100}
           className="flex flex-col gap-1.5"
         >
-          <Label className={labelClass}>{t('profile.displayName')}</Label>
+          <Label className={labelClass}>{t("profile.displayName")}</Label>
           <Input className={fieldClass} />
         </TextField>
         {save.isError && (
           <p role="alert" className={errorClass}>
-            {t('profile.saveNameError')}
+            {t("profile.saveNameError")}
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
@@ -112,11 +112,11 @@ function NameCard({ profile }: { profile: Profile }) {
             isDisabled={save.isPending || !displayName.trim()}
             className={primaryButtonClass}
           >
-            {t('profile.saveName')}
+            {t("profile.saveName")}
           </Button>
           {save.isSuccess && (
             <span role="status" className="text-sm text-muted">
-              {t('profile.nameSaved')}
+              {t("profile.nameSaved")}
             </span>
           )}
         </div>
@@ -130,15 +130,15 @@ function PasswordCard({ profile }: { profile: Profile }) {
   const formatDate = useFormatDate();
   return (
     <section className={cardClass}>
-      <h2 className={cardHeading}>{t('profile.password')}</h2>
+      <h2 className={cardHeading}>{t("profile.password")}</h2>
       <p className="text-ink-soft">
-        {t('profile.passwordChanged', { date: formatDate(profile.passwordChangedAt) })}
+        {t("profile.passwordChanged", { date: formatDate(profile.passwordChangedAt) })}
       </p>
       <CredentialDialog
-        buttonLabel={t('profile.resetPassword')}
-        info={t('profile.resetPasswordInfo')}
-        resultTitle={t('profile.newPassword')}
-        resultInfo={t('profile.newPasswordInfo')}
+        buttonLabel={t("profile.resetPassword")}
+        info={t("profile.resetPasswordInfo")}
+        resultTitle={t("profile.newPassword")}
+        resultInfo={t("profile.newPasswordInfo")}
         action={resetPassword}
       />
     </section>
@@ -147,16 +147,16 @@ function PasswordCard({ profile }: { profile: Profile }) {
 
 const tokenTexts = {
   mcp: {
-    title: 'profile.mcpToken',
-    info: 'profile.mcpTokenInfo',
-    newTitle: 'profile.newMcpToken',
-    newInfo: 'profile.newMcpTokenInfo',
+    title: "profile.mcpToken",
+    info: "profile.mcpTokenInfo",
+    newTitle: "profile.newMcpToken",
+    newInfo: "profile.newMcpTokenInfo",
   },
   integration: {
-    title: 'profile.integrationToken',
-    info: 'profile.integrationTokenInfo',
-    newTitle: 'profile.newIntegrationToken',
-    newInfo: 'profile.newIntegrationTokenInfo',
+    title: "profile.integrationToken",
+    info: "profile.integrationTokenInfo",
+    newTitle: "profile.newIntegrationToken",
+    newInfo: "profile.newIntegrationTokenInfo",
   },
 } as const;
 
@@ -179,12 +179,12 @@ function TokenCard({ kind, profile }: { kind: TokenKind; profile: Profile }) {
             components={{ mono: <span className={monoClass} /> }}
           />
         ) : (
-          t('profile.noToken')
+          t("profile.noToken")
         )}
       </p>
       <CredentialDialog
-        buttonLabel={t(token ? 'profile.regenerateToken' : 'profile.generateToken')}
-        info={t('profile.generateTokenInfo')}
+        buttonLabel={t(token ? "profile.regenerateToken" : "profile.generateToken")}
+        info={t("profile.generateTokenInfo")}
         resultTitle={t(texts.newTitle)}
         resultInfo={t(texts.newInfo)}
         action={(currentPassword) => generateToken(kind, currentPassword)}
@@ -207,7 +207,7 @@ function CredentialDialog(props: {
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [currentPassword, setCurrentPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState("");
   const change = useMutation({
     mutationFn: () => props.action(currentPassword),
     onSuccess: () => queryClient.invalidateQueries(profileQuery),
@@ -215,7 +215,7 @@ function CredentialDialog(props: {
 
   // Forgets the password and the secret when the dialog opens or closes.
   const onOpenChange = () => {
-    setCurrentPassword('');
+    setCurrentPassword("");
     change.reset();
   };
 
@@ -238,7 +238,7 @@ function CredentialDialog(props: {
                   <SecretField label={props.resultTitle} value={change.data} />
                   <div className="flex justify-end pt-1">
                     <Button onPress={close} className={primaryButtonClass}>
-                      {t('profile.close')}
+                      {t("profile.close")}
                     </Button>
                   </div>
                 </>
@@ -247,7 +247,7 @@ function CredentialDialog(props: {
                   <DialogHeading>{props.buttonLabel}</DialogHeading>
                   <p className="text-pretty text-ink-soft">{props.info}</p>
                   <PasswordField
-                    label={t('profile.currentPassword')}
+                    label={t("profile.currentPassword")}
                     value={currentPassword}
                     onChange={setCurrentPassword}
                     autoComplete="current-password"
@@ -259,20 +259,20 @@ function CredentialDialog(props: {
                   {change.isError && (
                     <p role="alert" className={errorClass}>
                       {change.error instanceof ApiError && change.error.status === 403
-                        ? t('profile.wrongPassword')
-                        : t('profile.error')}
+                        ? t("profile.wrongPassword")
+                        : t("profile.error")}
                     </p>
                   )}
                   <div className="flex flex-wrap justify-end gap-2.5 pt-1">
                     <Button onPress={close} className={secondaryButtonClass}>
-                      {t('profile.cancel')}
+                      {t("profile.cancel")}
                     </Button>
                     <Button
                       type="submit"
                       isDisabled={change.isPending}
                       className={primaryButtonClass}
                     >
-                      {t('profile.confirm')}
+                      {t("profile.confirm")}
                     </Button>
                   </div>
                 </Form>
@@ -294,15 +294,15 @@ function DialogHeading({ children }: { children: ReactNode }) {
 }
 
 const secretFieldClass = fieldClass
-  .replace('min-h-12', 'min-h-13')
-  .replace('bg-card', 'bg-paper')
-  .replace('text-base', 'font-mono text-[17px] tracking-[0.02em]');
+  .replace("min-h-12", "min-h-13")
+  .replace("bg-card", "bg-paper")
+  .replace("text-base", "font-mono text-[17px] tracking-[0.02em]");
 
 /** A read-only field with a copy button. */
 function SecretField({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation();
   const { canCopy, copied, copy } = useCopy();
-  const copyLabel = copied ? t('profile.copied') : t('profile.copy');
+  const copyLabel = copied ? t("profile.copied") : t("profile.copy");
 
   return (
     <div className="flex items-center gap-2">

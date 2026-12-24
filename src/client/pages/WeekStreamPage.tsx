@@ -1,22 +1,22 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, Navigate, useElementScrollRestoration } from '@tanstack/react-router';
-import { type Ref, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useQuery } from "@tanstack/react-query";
+import { Link, Navigate, useElementScrollRestoration } from "@tanstack/react-router";
+import { type Ref, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
-import { addDays, weekDates, type WeekPlanEntry } from '../../shared/week-plan.ts';
-import { weekPlanQuery } from '../api.ts';
-import { useBackState } from '../back.tsx';
-import { TextLinesIcon } from '../components/icons.tsx';
-import { RecipeThumb } from '../components/RecipePhoto.tsx';
-import { useDragSource } from '../editor/sortable.tsx';
-import { headerSearchMedia, useMediaQuery } from '../media.ts';
-import { today, useFormatDay, useWeekTitle } from '../week/dates.ts';
-import { useWeekEntrySource, weekEntryDragType, weekEntryKey } from '../week/entry-drag.ts';
-import { useWeekStream } from '../week/useWeekStream.ts';
-import { useWeekPanel } from '../week/WeekPanelArea.tsx';
-import { WeekTabs } from '../week/WeekTabs.tsx';
+import { addDays, weekDates, type WeekPlanEntry } from "../../shared/week-plan.ts";
+import { weekPlanQuery } from "../api.ts";
+import { useBackState } from "../back.tsx";
+import { TextLinesIcon } from "../components/icons.tsx";
+import { RecipeThumb } from "../components/RecipePhoto.tsx";
+import { useDragSource } from "../editor/sortable.tsx";
+import { headerSearchMedia, useMediaQuery } from "../media.ts";
+import { today, useFormatDay, useWeekTitle } from "../week/dates.ts";
+import { useWeekEntrySource, weekEntryDragType, weekEntryKey } from "../week/entry-drag.ts";
+import { useWeekStream } from "../week/useWeekStream.ts";
+import { useWeekPanel } from "../week/WeekPanelArea.tsx";
+import { WeekTabs } from "../week/WeekTabs.tsx";
 
-const scrollRestorationId = 'week-stream';
+const scrollRestorationId = "week-stream";
 
 export function WeekStreamPage() {
   const wide = useMediaQuery(headerSearchMedia);
@@ -30,7 +30,7 @@ function WeekStream() {
   const stream = useWeekStream();
   const [showDays, setShowDays] = useState(true);
   const { weeks, current, hasOlder, loadOlder } = stream;
-  const source = useWeekEntrySource(t('weekPanel.entryHint'), t('weekPanel.entryTouchHint'));
+  const source = useWeekEntrySource(t("weekPanel.entryHint"), t("weekPanel.entryTouchHint"));
   const panel = useWeekPanel({ source });
 
   const stripRef = useRef<HTMLDivElement>(null);
@@ -103,21 +103,21 @@ function WeekStream() {
       strip.style.minHeight = `calc(100dvh - ${top}px)`;
     };
     fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
   }, [showStrip]);
 
   return (
     <main className="flex flex-col gap-5 pt-6">
-      <h1 className="sr-only">{t('weekTabs.stream')}</h1>
+      <h1 className="sr-only">{t("weekTabs.stream")}</h1>
       <div className="flex items-center gap-5 px-6">
         <WeekTabs current="stream" />
         <DaysSwitch on={showDays} onChange={setShowDays} />
       </div>
       {stream.isPending ? (
-        <p className="px-6 text-muted">{t('common.loading')}</p>
+        <p className="px-6 text-muted">{t("common.loading")}</p>
       ) : stream.isError ? (
-        <p className="px-6 text-accent-strong">{t('common.loadError')}</p>
+        <p className="px-6 text-accent-strong">{t("common.loadError")}</p>
       ) : (
         // Reversed, so that the browser counts the scroll position from the right edge, and
         // older weeks added on the left don't move the weeks in view.
@@ -129,10 +129,10 @@ function WeekStream() {
           }}
           data-scroll-restoration-id={scrollRestorationId}
           className={`flex flex-row-reverse items-start gap-3.5 overflow-x-auto px-6 pt-1 pb-4.5 [scrollbar-width:thin] ${
-            placed ? '' : 'invisible'
+            placed ? "" : "invisible"
           }`}
         >
-          <EndCard title={t('weekStream.noLater')} text={t('weekStream.noLaterHint')} />
+          <EndCard title={t("weekStream.noLater")} text={t("weekStream.noLaterHint")} />
           {weeks.map((week) => (
             <WeekColumn
               key={week.start}
@@ -145,9 +145,9 @@ function WeekStream() {
             />
           ))}
           {hasOlder ? (
-            <EndCard title={stream.olderFailed ? t('common.loadError') : t('common.loading')} />
+            <EndCard title={stream.olderFailed ? t("common.loadError") : t("common.loading")} />
           ) : (
-            <EndCard title={t('weekStream.noEarlier')} />
+            <EndCard title={t("weekStream.noEarlier")} />
           )}
         </div>
       )}
@@ -174,12 +174,12 @@ function DaysSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => 
       <span
         aria-hidden="true"
         className={`flex h-5.5 w-9 items-center rounded-full p-0.5 ${
-          on ? 'justify-end bg-ink' : 'justify-start bg-field'
+          on ? "justify-end bg-ink" : "justify-start bg-field"
         }`}
       >
         <span className="size-4.5 rounded-full bg-card" />
       </span>
-      {t('weekStream.showDays')}
+      {t("weekStream.showDays")}
     </button>
   );
 }
@@ -219,7 +219,7 @@ function WeekColumn(props: {
   const end = addDays(start, 6);
   const thisYear = today().slice(0, 4);
   const range = `${format.dayMonth(start)} – ${format.dayMonth(end)}${
-    end.slice(0, 4) === thisYear ? '' : end.slice(0, 4)
+    end.slice(0, 4) === thisYear ? "" : end.slice(0, 4)
   }`;
   const past = start < current;
   const isCurrent = start === current;
@@ -231,10 +231,10 @@ function WeekColumn(props: {
       aria-label={`${format.range(start, end)}, ${title}`}
       className={`flex w-62 flex-none flex-col gap-0.5 rounded-[20px] px-2.5 py-3 ${
         isCurrent
-          ? 'border-2 border-ink bg-card'
+          ? "border-2 border-ink bg-card"
           : past
-            ? 'border border-line-soft bg-card'
-            : 'border-[1.5px] border-dashed border-future-line bg-field-soft'
+            ? "border border-line-soft bg-card"
+            : "border-[1.5px] border-dashed border-future-line bg-field-soft"
       }`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 px-1 pb-1">
@@ -248,19 +248,19 @@ function WeekColumn(props: {
         <span
           className={`text-xs whitespace-nowrap ${
             isCurrent
-              ? 'rounded-full bg-ink px-2 py-px font-semibold text-on-ink'
+              ? "rounded-full bg-ink px-2 py-px font-semibold text-on-ink"
               : past
-                ? 'text-muted'
-                : 'font-semibold text-future-ink'
+                ? "text-muted"
+                : "font-semibold text-future-ink"
           }`}
         >
           {title}
         </span>
       </div>
       {!entries ? (
-        <p className="px-1 py-2 text-sm text-muted">{t('common.loading')}</p>
+        <p className="px-1 py-2 text-sm text-muted">{t("common.loading")}</p>
       ) : past && entries.length === 0 ? (
-        <p className="px-1 py-2 text-sm text-faint italic">{t('weekStream.emptyWeek')}</p>
+        <p className="px-1 py-2 text-sm text-faint italic">{t("weekStream.emptyWeek")}</p>
       ) : showDays ? (
         weekDates(start).map((date) => {
           const day = entries.filter((e) => e.date === date);
@@ -275,7 +275,7 @@ function WeekColumn(props: {
               ))}
               {day.length === 0 && (
                 <span className="mx-1 my-0.5 rounded-[9px] border-[1.5px] border-dashed border-line px-2.5 py-2 text-[13px] text-faint">
-                  {t('weekStream.notPlanned')}
+                  {t("weekStream.notPlanned")}
                 </span>
               )}
             </div>
@@ -287,7 +287,7 @@ function WeekColumn(props: {
         ))
       ) : (
         <span className="mx-1 my-0.5 rounded-[9px] border-[1.5px] border-dashed border-line px-2.5 py-2 text-[13px] text-faint">
-          {t('weekStream.notPlanned')}
+          {t("weekStream.notPlanned")}
         </span>
       )}
     </section>
@@ -295,12 +295,12 @@ function WeekColumn(props: {
 }
 
 const entryClass =
-  'flex items-center gap-2.5 rounded-[10px] p-1 text-ink no-underline hover:bg-field-soft';
+  "flex items-center gap-2.5 rounded-[10px] p-1 text-ink no-underline hover:bg-field-soft";
 
 /** An entry that the user can drag to the week panel. An entry with a recipe links to it. */
 function StreamEntry(props: { start: string; entry: WeekPlanEntry; draggable: boolean }) {
   const { start, entry, draggable } = props;
-  const backState = useBackState('weekTabs.stream');
+  const backState = useBackState("weekTabs.stream");
   const [dragging, setDragging] = useState(false);
   const drag = useDragSource({
     type: weekEntryDragType,
@@ -312,8 +312,8 @@ function StreamEntry(props: { start: string; entry: WeekPlanEntry; draggable: bo
   });
   const { recipe } = entry;
   const className = `${entryClass} ${
-    draggable ? 'cursor-grab select-none [-webkit-touch-callout:none]' : ''
-  } ${dragging ? 'opacity-40' : ''}`;
+    draggable ? "cursor-grab select-none [-webkit-touch-callout:none]" : ""
+  } ${dragging ? "opacity-40" : ""}`;
   const text = <span className="text-sm leading-tight font-medium">{entry.text}</span>;
 
   if (!recipe) {

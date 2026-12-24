@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Group, Input, Label, TextField, ToggleButton } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { useState } from "react";
+import { Group, Input, Label, TextField, ToggleButton } from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import { EyeIcon, EyeOffIcon } from './icons.tsx';
+import { EyeIcon, EyeOffIcon } from "./icons.tsx";
 
 /**
  * A password field with a button that shows the password as typed. Safari on
@@ -25,7 +25,7 @@ export function PasswordField(props: {
       value={props.value}
       onChange={props.onChange}
       isRequired
-      type={visible ? 'text' : 'password'}
+      type={visible ? "text" : "password"}
       autoComplete={props.autoComplete}
       autoFocus={props.autoFocus}
       className={props.className}
@@ -41,7 +41,7 @@ export function PasswordField(props: {
         <ToggleButton
           isSelected={visible}
           onChange={setVisible}
-          aria-label={visible ? t('common.hidePassword') : t('common.showPassword')}
+          aria-label={visible ? t("common.hidePassword") : t("common.showPassword")}
           className="absolute inset-y-0 right-1 my-auto grid size-11 cursor-pointer place-items-center rounded-[10px] text-muted outline-accent data-focus-visible:outline-2"
         >
           {visible ? <EyeOffIcon size={22} /> : <EyeIcon size={22} />}

@@ -4,17 +4,17 @@ import {
   type NavigateOptions,
   useLocation,
   useRouter,
-} from '@tanstack/react-router';
-import type { MouseEvent, ReactNode } from 'react';
-import { z } from 'zod';
+} from "@tanstack/react-router";
+import type { MouseEvent, ReactNode } from "react";
+import { z } from "zod";
 
 /** Names of the pages that a back link can lead to, as translation keys. */
 export type BackLabel =
-  | 'common.back'
-  | 'recipe.allRecipes'
-  | 'recipe.weekPlan'
-  | 'weekEdit.title'
-  | 'weekTabs.stream';
+  | "common.back"
+  | "recipe.allRecipes"
+  | "recipe.weekPlan"
+  | "weekEdit.title"
+  | "weekTabs.stream";
 
 /**
  * Search params of the pages that other systems link to. The integration API
@@ -22,7 +22,7 @@ export type BackLabel =
  * the other system.
  */
 export const ExternalSearch = z.object({
-  from: z.literal('external').optional().catch(undefined),
+  from: z.literal("external").optional().catch(undefined),
 });
 
 /**
@@ -44,7 +44,7 @@ export function useBackState(label?: BackLabel): { back: BackTarget } {
   return { back: { href, label } };
 }
 
-const hasPageBeforeAppKey = 'hasPageBeforeApp';
+const hasPageBeforeAppKey = "hasPageBeforeApp";
 
 /**
  * Whether the tab has a page before the first history entry of the app, such
@@ -56,13 +56,13 @@ const hasPageBeforeAppKey = 'hasPageBeforeApp';
  * back to the app with the browser's back and forward buttons.
  */
 function readHasPageBeforeApp(): boolean {
-  const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-  if (navigation?.type === 'navigate') {
+  const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  if (navigation?.type === "navigate") {
     const hasPage = window.history.length > 1;
     sessionStorage.setItem(hasPageBeforeAppKey, String(hasPage));
     return hasPage;
   }
-  return sessionStorage.getItem(hasPageBeforeAppKey) === 'true';
+  return sessionStorage.getItem(hasPageBeforeAppKey) === "true";
 }
 
 const hasPageBeforeApp = readHasPageBeforeApp();
@@ -75,13 +75,13 @@ const hasPageBeforeApp = readHasPageBeforeApp();
 export function useBackTarget(): BackTarget | undefined {
   const back = useLocation({ select: (location) => location.state.back });
   const external = useLocation({
-    select: (location) => 'from' in location.search && location.search.from === 'external',
+    select: (location) => "from" in location.search && location.search.from === "external",
   });
   // The other system's page is before the first history entry of the app.
   const firstEntry = useLocation({ select: (location) => location.state.__TSR_index === 0 });
   if (back) return back;
   if (external && firstEntry && hasPageBeforeApp) {
-    return { href: document.referrer, label: 'common.back' };
+    return { href: document.referrer, label: "common.back" };
   }
   return undefined;
 }
@@ -93,7 +93,7 @@ export function useBackTarget(): BackTarget | undefined {
 export function BackLink(props: {
   fallback: LinkOptions;
   className?: string;
-  'aria-label'?: string;
+  "aria-label"?: string;
   children: ReactNode;
 }) {
   const { fallback, ...rest } = props;

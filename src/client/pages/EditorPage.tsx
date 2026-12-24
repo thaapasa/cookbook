@@ -1,13 +1,13 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useParams } from '@tanstack/react-router';
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { Button, Form } from 'react-aria-components';
-import { Controller, FormProvider, useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useParams } from "@tanstack/react-router";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { Button, Form } from "react-aria-components";
+import { Controller, FormProvider, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
-import type { User } from '../../shared/auth.ts';
-import type { Recipe } from '../../shared/recipe.ts';
+import type { User } from "../../shared/auth.ts";
+import type { Recipe } from "../../shared/recipe.ts";
 import {
   addNote,
   ApiError,
@@ -20,26 +20,26 @@ import {
   updateNote,
   updateRecipe,
   uploadPhoto,
-} from '../api.ts';
-import { BackLink, useGoBack } from '../back.tsx';
-import { errorClass, primaryButtonClass, secondaryButtonClass } from '../components/fieldStyles.ts';
-import { CheckIcon, ChevronLeftIcon } from '../components/icons.tsx';
-import { RecipeQueryView } from '../components/RecipeQueryView.tsx';
-import { CheckboxField, FormTextField, Section } from '../editor/fields.tsx';
+} from "../api.ts";
+import { BackLink, useGoBack } from "../back.tsx";
+import { errorClass, primaryButtonClass, secondaryButtonClass } from "../components/fieldStyles.ts";
+import { CheckIcon, ChevronLeftIcon } from "../components/icons.tsx";
+import { RecipeQueryView } from "../components/RecipeQueryView.tsx";
+import { CheckboxField, FormTextField, Section } from "../editor/fields.tsx";
 import {
   EditorForm,
   type EditorOutput,
   type EditorValues,
   toFormValues,
   toSaveRequest,
-} from '../editor/form.ts';
-import { IngredientsSection } from '../editor/IngredientsSection.tsx';
-import { NotesSection } from '../editor/NotesSection.tsx';
-import { PhotoField } from '../editor/PhotoField.tsx';
-import { StepsSection } from '../editor/StepsSection.tsx';
-import { TagsSection } from '../editor/TagsSection.tsx';
+} from "../editor/form.ts";
+import { IngredientsSection } from "../editor/IngredientsSection.tsx";
+import { NotesSection } from "../editor/NotesSection.tsx";
+import { PhotoField } from "../editor/PhotoField.tsx";
+import { StepsSection } from "../editor/StepsSection.tsx";
+import { TagsSection } from "../editor/TagsSection.tsx";
 
-const formId = 'recipe-editor';
+const formId = "recipe-editor";
 
 /** Creates a recipe at `/recipes/new` and edits one at `/recipes/$recipeId/edit`. */
 export function EditorPage() {
@@ -71,7 +71,7 @@ function EditRecipe({ recipeId, user }: { recipeId: string; user: User }) {
   );
 }
 
-const messageClass = 'mx-auto max-w-230 px-4 py-8 text-muted sm:px-6';
+const messageClass = "mx-auto max-w-230 px-4 py-8 text-muted sm:px-6";
 
 function RecipeEditor({
   recipe: loadedRecipe,
@@ -152,24 +152,24 @@ function RecipeEditor({
     },
     onSuccess: async (id) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['recipes'] }),
+        queryClient.invalidateQueries({ queryKey: ["recipes"] }),
         queryClient.invalidateQueries(recipeQuery(id)),
-        queryClient.invalidateQueries({ queryKey: ['tags'] }),
+        queryClient.invalidateQueries({ queryKey: ["tags"] }),
       ]);
       // A new recipe replaces the editor, so that going back does not open an empty editor.
-      if (recipe) await goBack({ to: '/recipes/$recipeId', params: { recipeId: id } });
-      else await navigate({ to: '/recipes/$recipeId', params: { recipeId: id }, replace: true });
+      if (recipe) await goBack({ to: "/recipes/$recipeId", params: { recipeId: id } });
+      else await navigate({ to: "/recipes/$recipeId", params: { recipeId: id }, replace: true });
     },
   });
 
   // Enter in a single-line field does not submit the form.
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault();
+    if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
   };
 
   const cancel = recipe
-    ? ({ to: '/recipes/$recipeId', params: { recipeId: recipe.id } } as const)
-    : ({ to: '/' } as const);
+    ? ({ to: "/recipes/$recipeId", params: { recipeId: recipe.id } } as const)
+    : ({ to: "/" } as const);
   const hasErrors = Object.keys(form.formState.errors).length > 0;
   const conflict = save.error instanceof ApiError && save.error.status === 409;
 
@@ -182,10 +182,10 @@ function RecipeEditor({
             className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-muted no-underline hover:text-accent-strong"
           >
             <ChevronLeftIcon />
-            {t('editor.cancel')}
+            {t("editor.cancel")}
           </BackLink>
           <h1 className="font-display text-xl font-bold">
-            {recipe ? t('editor.editTitle') : t('editor.newTitle')}
+            {recipe ? t("editor.editTitle") : t("editor.newTitle")}
           </h1>
           <Button
             type="submit"
@@ -194,7 +194,7 @@ function RecipeEditor({
             className={`${primaryButtonClass} ml-auto`}
           >
             <CheckIcon />
-            {t('editor.save')}
+            {t("editor.save")}
           </Button>
         </div>
       </header>
@@ -206,11 +206,11 @@ function RecipeEditor({
           validationBehavior="aria"
           className="mx-auto flex max-w-230 flex-col gap-11 px-4 pt-8 pb-20 sm:px-6"
         >
-          <Section title={t('editor.basics')} className="gap-5">
+          <Section title={t("editor.basics")} className="gap-5">
             <div className="flex flex-wrap gap-6">
               <div className="flex-[1_1_260px]">
                 <PhotoField
-                  recipeId={recipe?.id ?? 'new'}
+                  recipeId={recipe?.id ?? "new"}
                   url={photo?.url ?? (photoRemoved ? null : (recipe?.photo?.url ?? null))}
                   illustration={illustration}
                   onSelect={(file) => setPhoto({ file, url: URL.createObjectURL(file) })}
@@ -225,49 +225,49 @@ function RecipeEditor({
               <div className="flex flex-[1.4_1_340px] flex-col gap-4">
                 <FormTextField
                   name="title"
-                  label={t('editor.title')}
+                  label={t("editor.title")}
                   autoFocus={!recipe}
                   inputClassName="text-xl font-semibold"
                 />
                 <FormTextField
                   name="description"
-                  label={t('editor.description')}
-                  hint={t('editor.optional')}
+                  label={t("editor.description")}
+                  hint={t("editor.optional")}
                   rows={3}
                 />
                 <FormTextField
                   name="servings"
-                  label={t('editor.servings')}
-                  hint={t('editor.optional')}
-                  placeholder={t('editor.servingsPlaceholder')}
+                  label={t("editor.servings")}
+                  hint={t("editor.optional")}
+                  placeholder={t("editor.servingsPlaceholder")}
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <FormTextField
                     name="activeMinutes"
-                    label={t('editor.activeTime')}
-                    hint={t('editor.optionalMinutes')}
+                    label={t("editor.activeTime")}
+                    hint={t("editor.optionalMinutes")}
                     inputMode="numeric"
                   />
                   <FormTextField
                     name="totalMinutes"
-                    label={t('editor.totalTime')}
-                    hint={t('editor.optionalMinutes')}
+                    label={t("editor.totalTime")}
+                    hint={t("editor.optionalMinutes")}
                     inputMode="numeric"
                   />
                 </div>
                 <FormTextField
                   name="source"
-                  label={t('editor.source')}
-                  hint={t('editor.optional')}
-                  placeholder={t('editor.sourcePlaceholder')}
+                  label={t("editor.source")}
+                  hint={t("editor.optional")}
+                  placeholder={t("editor.sourcePlaceholder")}
                 />
                 <Controller
                   control={form.control}
                   name="untested"
                   render={({ field }) => (
                     <CheckboxField
-                      label={t('editor.untested')}
-                      hint={t('editor.untestedHint')}
+                      label={t("editor.untested")}
+                      hint={t("editor.untestedHint")}
                       isSelected={field.value}
                       onChange={field.onChange}
                     />
@@ -286,23 +286,23 @@ function RecipeEditor({
             {recipe && (
               <FormTextField
                 name="revisionNote"
-                label={t('editor.revisionNote')}
-                hint={t('editor.revisionNoteOptional')}
-                placeholder={t('editor.revisionNotePlaceholder')}
+                label={t("editor.revisionNote")}
+                hint={t("editor.revisionNoteOptional")}
+                placeholder={t("editor.revisionNotePlaceholder")}
               />
             )}
             {(hasErrors || save.isError) && (
               <p role="alert" className={errorClass}>
                 {hasErrors
-                  ? t('editor.invalid')
+                  ? t("editor.invalid")
                   : conflict
-                    ? t('editor.conflict')
-                    : t('editor.saveError')}
+                    ? t("editor.conflict")
+                    : t("editor.saveError")}
               </p>
             )}
             {conflict && onReload && (
               <Button onPress={onReload} className={`${secondaryButtonClass} self-start`}>
-                {t('editor.reload')}
+                {t("editor.reload")}
               </Button>
             )}
             <div className="flex flex-wrap justify-end gap-2.5">
@@ -310,14 +310,14 @@ function RecipeEditor({
                 fallback={cancel}
                 className={`${secondaryButtonClass} min-h-12 hover:text-ink`}
               >
-                {t('editor.cancel')}
+                {t("editor.cancel")}
               </BackLink>
               <Button
                 type="submit"
                 isDisabled={save.isPending}
                 className={`${primaryButtonClass} min-h-12 px-6.5 text-base`}
               >
-                {save.isPending ? t('editor.saving') : t('editor.saveChanges')}
+                {save.isPending ? t("editor.saving") : t("editor.saveChanges")}
               </Button>
             </div>
           </section>

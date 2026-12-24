@@ -1,38 +1,38 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
 /** The color theme chosen by the user. `system` follows the OS setting. */
-export type ThemeMode = 'system' | 'light' | 'dark';
+export type ThemeMode = "system" | "light" | "dark";
 
-export const themeModes: readonly ThemeMode[] = ['system', 'light', 'dark'];
+export const themeModes: readonly ThemeMode[] = ["system", "light", "dark"];
 
 // index.html reads the same key before the app loads.
-const storageKey = 'theme';
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+const storageKey = "theme";
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const listeners = new Set<() => void>();
 
 function readMode(): ThemeMode {
   try {
     const stored = localStorage.getItem(storageKey);
-    return themeModes.includes(stored as ThemeMode) ? (stored as ThemeMode) : 'system';
+    return themeModes.includes(stored as ThemeMode) ? (stored as ThemeMode) : "system";
   } catch {
-    return 'system';
+    return "system";
   }
 }
 
 let mode = readMode();
 
 function apply() {
-  const dark = mode === 'dark' || (mode === 'system' && darkQuery.matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const dark = mode === "dark" || (mode === "system" && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 
-darkQuery.addEventListener('change', apply);
+darkQuery.addEventListener("change", apply);
 apply();
 
 export function setThemeMode(next: ThemeMode) {
   mode = next;
   try {
-    if (next === 'system') localStorage.removeItem(storageKey);
+    if (next === "system") localStorage.removeItem(storageKey);
     else localStorage.setItem(storageKey, next);
   } catch {
     // The choice then lasts only until the page is reloaded.

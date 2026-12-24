@@ -1,4 +1,4 @@
-import type postgres from 'postgres';
+import type postgres from "postgres";
 
 import {
   type IngredientNameCount,
@@ -9,12 +9,12 @@ import {
   type RecipeList,
   recipePageSize,
   type TagCount,
-} from '../../shared/recipe.ts';
-import { sql } from '../db.ts';
-import { photoUrls } from '../images.ts';
+} from "../../shared/recipe.ts";
+import { sql } from "../db.ts";
+import { photoUrls } from "../images.ts";
 
 /** The user who saved a recipe, and whether it was saved in the app or through MCP. */
-export type Author = { userId: string; source: 'app' | 'mcp' };
+export type Author = { userId: string; source: "app" | "mcp" };
 
 type Tx = postgres.TransactionSql<Record<string, never>>;
 
@@ -23,7 +23,7 @@ function searchWords(q: string): string[] {
 }
 
 function likePattern(q: string): string {
-  return `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+  return `%${q.replace(/[\\%_]/g, "\\$&")}%`;
 }
 
 /** Lists the matching recipes, one page of them or all without `page`. */
@@ -32,10 +32,10 @@ export async function listRecipes(opts: {
   tags: string[];
   page?: number;
 }): Promise<RecipeList> {
-  const q = opts.q?.trim() ?? '';
+  const q = opts.q?.trim() ?? "";
   const words = searchWords(q);
   // Stemmed prefix matches, plus substrings for parts of compound words
-  const tsquery = words.length ? words.map((w) => `${w}:*`).join(' & ') : null;
+  const tsquery = words.length ? words.map((w) => `${w}:*`).join(" & ") : null;
   const patterns = (words.length ? words : [q]).map(likePattern);
   const match = q
     ? sql`
@@ -181,7 +181,7 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     sql<
       {
         name: string | null;
-        ingredients: RecipeContent['ingredientGroups'][number]['ingredients'];
+        ingredients: RecipeContent["ingredientGroups"][number]["ingredients"];
       }[]
     >`
       SELECT g.name, ${ingredientsJson} AS ingredients
@@ -313,13 +313,13 @@ export async function updateRecipe(
   author: Author,
   revisionNote: string | null = null,
   expectedVersion?: number,
-): Promise<number | 'not-found' | 'conflict'> {
+): Promise<number | "not-found" | "conflict"> {
   return sql.begin(async (tx) => {
     const [current] = await tx<{ version: number; untested: boolean }[]>`
       SELECT version, untested FROM recipes WHERE id = ${id} FOR UPDATE
     `;
-    if (!current) return 'not-found';
-    if (expectedVersion !== undefined && current.version !== expectedVersion) return 'conflict';
+    if (!current) return "not-found";
+    if (expectedVersion !== undefined && current.version !== expectedVersion) return "conflict";
     const untested = content.untested ?? current.untested;
     const [{ version }] = await tx<{ version: number }[]>`
       UPDATE recipes SET

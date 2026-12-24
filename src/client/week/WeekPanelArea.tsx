@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery } from "@tanstack/react-query";
 import {
   createContext,
   type CSSProperties,
@@ -12,12 +12,12 @@ import {
   useMemo,
   useRef,
   useState,
-} from 'react';
+} from "react";
 
-import { meQuery } from '../api.ts';
-import { headerSearchMedia, useMediaQuery } from '../media.ts';
-import { usePanelState } from './panel-state.ts';
-import { type PanelDropSource, WeekPanel } from './WeekPanel.tsx';
+import { meQuery } from "../api.ts";
+import { headerSearchMedia, useMediaQuery } from "../media.ts";
+import { usePanelState } from "./panel-state.ts";
+import { type PanelDropSource, WeekPanel } from "./WeekPanel.tsx";
 
 /** What the page beside the week panel tells the panel. */
 export type WeekPanelPage = {
@@ -40,8 +40,8 @@ const WeekPanelContext = createContext<WeekPanelContextValue>({ open: false, set
  * room of the closed panel on its right, so that it lines up with the page while the panel is
  * closed and stays in place when the panel opens.
  */
-const closedSpace = '2.75rem';
-const openSpace = 'calc(var(--week-panel-width) + 3.75rem)';
+const closedSpace = "2.75rem";
+const openSpace = "calc(var(--week-panel-width) + 3.75rem)";
 
 /**
  * The header, and below it the page with the week panel on its right. The page area is a
@@ -64,8 +64,8 @@ export function WeekPanelArea(props: { show: boolean; header: ReactNode; childre
       <div
         style={
           {
-            '--week-panel-space': visible ? (open ? openSpace : closedSpace) : '0px',
-            '--week-panel-header-space': visible ? closedSpace : '0px',
+            "--week-panel-space": visible ? (open ? openSpace : closedSpace) : "0px",
+            "--week-panel-header-space": visible ? closedSpace : "0px",
           } as CSSProperties
         }
       >

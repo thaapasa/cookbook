@@ -1,21 +1,21 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 import {
   addDays,
   type UpdateEntryInput,
   type WeekPlanEntry,
   type WeekPlanRecipe,
-} from '../../shared/week-plan.ts';
+} from "../../shared/week-plan.ts";
 import {
   addWeekPlanEntry,
   removeWeekPlanEntry,
   updateWeekPlanEntry,
   weekPlanBoundsQuery,
   weekPlanQuery,
-} from '../api.ts';
+} from "../api.ts";
 
-const mutationKey = ['week-plan'];
+const mutationKey = ["week-plan"];
 
 /**
  * A change to an entry. `recipe` is the recipe of a new `recipeId`, so the

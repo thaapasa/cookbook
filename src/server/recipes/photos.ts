@@ -1,5 +1,5 @@
-import { deletePhoto, savePhoto } from '../images.ts';
-import { deleteRecipe, setPhotoPath } from './repository.ts';
+import { deletePhoto, savePhoto } from "../images.ts";
+import { deleteRecipe, setPhotoPath } from "./repository.ts";
 
 /**
  * Stores a new photo for a recipe and deletes the old one. `illustration` marks the
@@ -10,17 +10,17 @@ export async function replacePhoto(
   recipeId: string,
   data: Buffer,
   illustration = false,
-): Promise<number | 'not-found' | 'not-an-image'> {
+): Promise<number | "not-found" | "not-an-image"> {
   let name: string;
   try {
     name = await savePhoto(data);
   } catch {
-    return 'not-an-image';
+    return "not-an-image";
   }
   const result = await setPhotoPath(recipeId, name, illustration);
   if (!result) {
     await deletePhoto(name);
-    return 'not-found';
+    return "not-found";
   }
   if (result.previous) await deletePhoto(result.previous);
   return result.version;

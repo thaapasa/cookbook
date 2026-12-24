@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-export const TokenKind = z.enum(['mcp', 'integration']);
+export const TokenKind = z.enum(["mcp", "integration"]);
 export type TokenKind = z.infer<typeof TokenKind>;
 
 export const TokenInfo = z.object({

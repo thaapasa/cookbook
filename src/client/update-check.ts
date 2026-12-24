@@ -4,7 +4,7 @@
 
 async function reloadIfOutdated() {
   try {
-    const res = await fetch('/version.json', { cache: 'no-store' });
+    const res = await fetch("/version.json", { cache: "no-store" });
     if (!res.ok) return;
     const { buildId } = (await res.json()) as { buildId?: string };
     if (buildId && buildId !== __BUILD_ID__) location.reload();
@@ -14,7 +14,7 @@ async function reloadIfOutdated() {
 }
 
 if (import.meta.env.PROD) {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void reloadIfOutdated();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void reloadIfOutdated();
   });
 }

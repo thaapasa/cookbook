@@ -1,10 +1,10 @@
-@import 'tailwindcss';
-@import '@fontsource-variable/figtree';
-@import '@fontsource-variable/bricolage-grotesque';
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
 
 @theme {
-  --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
 
   --color-paper: #f5f6f2;
   --color-card: #ffffff;
@@ -69,7 +69,7 @@
     --week-panel-width: min(23.75rem, 40vw);
   }
 
-  :root[data-theme='dark'] {
+  :root[data-theme="dark"] {
     color-scheme: dark;
 
     --color-paper: #121614;

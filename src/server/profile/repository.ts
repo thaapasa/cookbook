@@ -1,8 +1,8 @@
-import type { User } from '../../shared/auth.ts';
-import { type Profile, TokenKind } from '../../shared/profile.ts';
-import { generatePassword, hashPassword, verifyPassword } from '../auth/password.ts';
-import { hashToken } from '../auth/tokens.ts';
-import { sql } from '../db.ts';
+import type { User } from "../../shared/auth.ts";
+import { type Profile, TokenKind } from "../../shared/profile.ts";
+import { generatePassword, hashPassword, verifyPassword } from "../auth/password.ts";
+import { hashToken } from "../auth/tokens.ts";
+import { sql } from "../db.ts";
 
 export async function getProfile(userId: string): Promise<Profile | null> {
   const [user] = await sql<
@@ -16,7 +16,7 @@ export async function getProfile(userId: string): Promise<Profile | null> {
   `;
   const tokens = Object.fromEntries(
     TokenKind.options.map((kind) => [kind, null]),
-  ) as Profile['tokens'];
+  ) as Profile["tokens"];
   for (const row of rows) {
     tokens[row.kind] = { lastChars: row.lastChars, createdAt: row.createdAt.toISOString() };
   }

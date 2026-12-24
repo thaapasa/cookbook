@@ -1,21 +1,21 @@
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { getRouteApi, type LinkOptions } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
-import { Button, Checkbox, ToggleButton } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { getRouteApi, type LinkOptions } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Button, Checkbox, ToggleButton } from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import type { Recipe } from '../../shared/recipe.ts';
-import { recipeQuery } from '../api.ts';
-import { BackLink } from '../back.tsx';
-import { CloseIcon, ResetIcon, SunIcon } from '../components/icons.tsx';
-import { RecipeQueryView } from '../components/RecipeQueryView.tsx';
-import { emptyCookingState, isEmpty, useCookingState } from '../cooking/state.ts';
-import { useFormatMinutes } from '../format.ts';
+import type { Recipe } from "../../shared/recipe.ts";
+import { recipeQuery } from "../api.ts";
+import { BackLink } from "../back.tsx";
+import { CloseIcon, ResetIcon, SunIcon } from "../components/icons.tsx";
+import { RecipeQueryView } from "../components/RecipeQueryView.tsx";
+import { emptyCookingState, isEmpty, useCookingState } from "../cooking/state.ts";
+import { useFormatMinutes } from "../format.ts";
 
-const route = getRouteApi('/recipes/$recipeId/cook');
+const route = getRouteApi("/recipes/$recipeId/cook");
 
-const sectionHeading = 'font-display text-[26px] font-bold';
-const groupHeading = 'text-[15px] font-semibold tracking-[0.08em] text-cook-muted uppercase';
+const sectionHeading = "font-display text-[26px] font-bold";
+const groupHeading = "text-[15px] font-semibold tracking-[0.08em] text-cook-muted uppercase";
 
 export function CookingPage() {
   const { recipeId } = route.useParams();
@@ -23,7 +23,7 @@ export function CookingPage() {
   return (
     <CookingScreen
       recipe={recipe}
-      closeFallback={{ to: '/recipes/$recipeId', params: { recipeId } }}
+      closeFallback={{ to: "/recipes/$recipeId", params: { recipeId } }}
     />
   );
 }
@@ -83,7 +83,7 @@ function CookingContent({ recipe, closeFallback }: { recipe: Recipe; closeFallba
       <header className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-cook-line px-4 py-4.5 sm:px-8">
         <BackLink
           fallback={closeFallback}
-          aria-label={t('cooking.close')}
+          aria-label={t("cooking.close")}
           className="grid size-13 shrink-0 place-items-center rounded-full bg-cook-raised text-cook-ink hover:text-accent-strong"
         >
           <CloseIcon size={22} strokeWidth={2.2} />
@@ -91,7 +91,7 @@ function CookingContent({ recipe, closeFallback }: { recipe: Recipe; closeFallba
         <h1 className="min-w-0 font-display text-[34px] leading-tight font-bold tracking-[-0.02em] break-words">
           {recipe.title}
         </h1>
-        {meta.length > 0 && <span className="text-lg text-cook-muted">{meta.join(' · ')}</span>}
+        {meta.length > 0 && <span className="text-lg text-cook-muted">{meta.join(" · ")}</span>}
         <div className="ml-auto flex flex-wrap items-center gap-3">
           {!isEmpty(state) && (
             <Button
@@ -99,13 +99,13 @@ function CookingContent({ recipe, closeFallback }: { recipe: Recipe; closeFallba
               className="inline-flex min-h-13 cursor-pointer items-center gap-2 rounded-full border border-cook-line px-4.5 text-[17px] max-sm:px-3.5 text-cook-ink outline-none hover:text-accent-strong data-focus-visible:outline-3 data-focus-visible:outline-offset-2 data-focus-visible:outline-cook-ink"
             >
               <ResetIcon size={20} />
-              <span className="max-sm:sr-only">{t('cooking.clear')}</span>
+              <span className="max-sm:sr-only">{t("cooking.clear")}</span>
             </Button>
           )}
           {awake && (
             <span className="inline-flex items-center gap-2 rounded-full bg-cook-raised px-3.5 py-2 text-[15px] text-cook-ink-soft">
               <SunIcon />
-              <span className="max-sm:sr-only">{t('cooking.awake')}</span>
+              <span className="max-sm:sr-only">{t("cooking.awake")}</span>
             </span>
           )}
         </div>
@@ -118,10 +118,10 @@ function CookingContent({ recipe, closeFallback }: { recipe: Recipe; closeFallba
         >
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="cook-ingredients" className={sectionHeading}>
-              {t('recipe.ingredients')}
+              {t("recipe.ingredients")}
             </h2>
             <span className="text-base text-cook-muted">
-              {t('cooking.done', { done: done.size, total: ingredientCount })}
+              {t("cooking.done", { done: done.size, total: ingredientCount })}
             </span>
           </div>
           {/* Two columns when the ingredients are above the steps. */}
@@ -171,9 +171,9 @@ function CookingContent({ recipe, closeFallback }: { recipe: Recipe; closeFallba
         >
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 id="cook-steps" className={sectionHeading}>
-              {t('recipe.steps')}
+              {t("recipe.steps")}
             </h2>
-            <span className="text-base text-cook-muted">{t('cooking.highlightHint')}</span>
+            <span className="text-base text-cook-muted">{t("cooking.highlightHint")}</span>
           </div>
           {recipe.stepGroups.map((group, g) => (
             <div key={g} className="flex flex-col gap-2.5 pt-1.5">
@@ -216,20 +216,20 @@ function useWakeLock(): boolean {
   const [active, setActive] = useState(false);
 
   useEffect(() => {
-    if (!('wakeLock' in navigator)) return;
+    if (!("wakeLock" in navigator)) return;
     let sentinel: WakeLockSentinel | null = null;
     let cancelled = false;
 
     const request = async () => {
       try {
-        const lock = await navigator.wakeLock.request('screen');
+        const lock = await navigator.wakeLock.request("screen");
         if (cancelled) {
           await lock.release();
           return;
         }
         sentinel = lock;
         setActive(true);
-        lock.addEventListener('release', () => setActive(false));
+        lock.addEventListener("release", () => setActive(false));
       } catch {
         setActive(false);
       }
@@ -237,16 +237,16 @@ function useWakeLock(): boolean {
 
     // The browser releases the lock when the page is hidden.
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && (!sentinel || sentinel.released)) {
+      if (document.visibilityState === "visible" && (!sentinel || sentinel.released)) {
         void request();
       }
     };
 
     void request();
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       cancelled = true;
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       void sentinel?.release();
     };
   }, []);

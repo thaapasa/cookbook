@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Link,
   type NavigateOptions,
@@ -7,18 +7,18 @@ import {
   useRouter,
   useRouterState,
   useSearch,
-} from '@tanstack/react-router';
-import { Button, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+} from "@tanstack/react-router";
+import { Button, Menu, MenuItem, MenuTrigger, Popover } from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import type { User } from '../../shared/auth.ts';
-import { logout, meQuery, onLoginChange, recipeListQuery } from '../api.ts';
-import { useBackState } from '../back.tsx';
-import { headerSearchMedia, useMediaQuery } from '../media.ts';
-import { setThemeMode, type ThemeMode, themeModes, useThemeMode } from '../theme.ts';
-import { useRecipeSuggestions } from '../week/RecipeSearch.tsx';
-import { ContrastIcon, LogoIcon, MoonIcon, PlusIcon, SunIcon } from './icons.tsx';
-import { RecipeSearchField } from './RecipeSearchField.tsx';
+import type { User } from "../../shared/auth.ts";
+import { logout, meQuery, onLoginChange, recipeListQuery } from "../api.ts";
+import { useBackState } from "../back.tsx";
+import { headerSearchMedia, useMediaQuery } from "../media.ts";
+import { setThemeMode, type ThemeMode, themeModes, useThemeMode } from "../theme.ts";
+import { useRecipeSuggestions } from "../week/RecipeSearch.tsx";
+import { ContrastIcon, LogoIcon, MoonIcon, PlusIcon, SunIcon } from "./icons.tsx";
+import { RecipeSearchField } from "./RecipeSearchField.tsx";
 
 export function AppHeader() {
   const { t } = useTranslation();
@@ -45,7 +45,7 @@ export function AppHeader() {
             <HeaderSearch />
           </div>
         )}
-        <nav aria-label={t('app.mainMenu')} className="ml-auto flex shrink-0 items-center gap-3">
+        <nav aria-label={t("app.mainMenu")} className="ml-auto flex shrink-0 items-center gap-3">
           {user ? (
             <>
               <Link
@@ -54,10 +54,10 @@ export function AppHeader() {
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-4.5 text-[15px] font-semibold text-on-ink no-underline hover:bg-accent-strong hover:text-on-ink md:max-xl:size-11 md:max-xl:px-0"
               >
                 <PlusIcon />
-                <span className="md:max-xl:sr-only">{t('app.newRecipe')}</span>
+                <span className="md:max-xl:sr-only">{t("app.newRecipe")}</span>
               </Link>
               <ThemeButton />
-              <UserMenu user={user} isProfile={pathname === '/profile'} />
+              <UserMenu user={user} isProfile={pathname === "/profile"} />
             </>
           ) : (
             <ThemeButton />
@@ -69,13 +69,13 @@ export function AppHeader() {
 }
 
 /** The logo and the name of the app. */
-export function Logo({ nameClassName = '' }: { nameClassName?: string }) {
+export function Logo({ nameClassName = "" }: { nameClassName?: string }) {
   const { t } = useTranslation();
   return (
     <>
       <LogoIcon />
       <span className={`font-display text-[22px] font-bold tracking-tight ${nameClassName}`}>
-        {t('app.name')}
+        {t("app.name")}
       </span>
     </>
   );
@@ -88,9 +88,9 @@ export function Logo({ nameClassName = '' }: { nameClassName?: string }) {
  */
 function HeaderSearch() {
   // The rendered match: while the recipe list loads, the previous page is still the match.
-  const listMatch = useMatch({ from: '/_main/', shouldThrow: false });
+  const listMatch = useMatch({ from: "/_main/", shouldThrow: false });
   return listMatch ? (
-    <ListSearch q={listMatch.search.q ?? ''} tags={listMatch.search.tags} />
+    <ListSearch q={listMatch.search.q ?? ""} tags={listMatch.search.tags} />
   ) : (
     <PageSearch />
   );
@@ -100,7 +100,7 @@ function ListSearch({ q, tags }: { q: string; tags?: string[] }) {
   const navigate = useNavigate();
   const list = useQuery({ ...recipeListQuery({ q, tags }), placeholderData: keepPreviousData });
   const onChange = (value: string) =>
-    void navigate({ to: '/', search: { q: value || undefined, tags }, replace: true });
+    void navigate({ to: "/", search: { q: value || undefined, tags }, replace: true });
 
   return (
     <RecipeSearchField value={q} matches={list.data?.recipes ?? []} onChange={onChange} compact />
@@ -111,14 +111,14 @@ function ListSearch({ q, tags }: { q: string; tags?: string[] }) {
 function PageSearch() {
   const router = useRouter();
   const navigate = useNavigate();
-  const q = useSearch({ from: '/_main', select: (search) => search.q ?? '' });
+  const q = useSearch({ from: "/_main", select: (search) => search.q ?? "" });
   const matches = useRecipeSuggestions(q);
 
   // Typing keeps the scroll position and the history state of the page, such
   // as its back link.
   const setQuery = (value: string | undefined) =>
     navigate({
-      to: '.',
+      to: ".",
       search: (prev) => ({ ...prev, q: value }),
       replace: true,
       resetScroll: false,
@@ -128,7 +128,7 @@ function PageSearch() {
   // Going back to the page shows it without the search.
   const leave = async (to: NavigateOptions) => {
     await setQuery(undefined);
-    const back = { href: router.state.location.href, label: 'common.back' as const };
+    const back = { href: router.state.location.href, label: "common.back" as const };
     await navigate({ ...to, state: { back } });
   };
 
@@ -137,9 +137,9 @@ function PageSearch() {
       value={q}
       matches={matches}
       onChange={(value) => void setQuery(value || undefined)}
-      onSelect={(recipeId) => void leave({ to: '/recipes/$recipeId', params: { recipeId } })}
+      onSelect={(recipeId) => void leave({ to: "/recipes/$recipeId", params: { recipeId } })}
       onEnter={() => {
-        if (q.trim()) void leave({ to: '/', search: { q } });
+        if (q.trim()) void leave({ to: "/", search: { q } });
       }}
       compact
     />
@@ -147,26 +147,26 @@ function PageSearch() {
 }
 
 const tabClass =
-  'inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold no-underline hover:text-ink';
+  "inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold no-underline hover:text-ink";
 
-const selectedTab = { on: 'bg-chip text-ink', off: 'text-ink-soft' };
+const selectedTab = { on: "bg-chip text-ink", off: "text-ink-soft" };
 
 /** Tabs for the recipes and the week plan. Only logged-in users can see the plan. */
 function SectionTabs({ pathname }: { pathname: string }) {
   const { t } = useTranslation();
-  const inWeek = pathname.startsWith('/week');
+  const inWeek = pathname.startsWith("/week");
   return (
-    <nav aria-label={t('app.sections')} className="flex gap-1">
+    <nav aria-label={t("app.sections")} className="flex gap-1">
       {/* The router marks the link of the current page with aria-current. */}
       <Link
         to="/"
         activeOptions={{ exact: true }}
         className={`${tabClass} ${inWeek ? selectedTab.off : selectedTab.on}`}
       >
-        {t('app.recipes')}
+        {t("app.recipes")}
       </Link>
       <Link to="/week" className={`${tabClass} ${inWeek ? selectedTab.on : selectedTab.off}`}>
-        {t('app.week')}
+        {t("app.week")}
       </Link>
     </nav>
   );
@@ -183,7 +183,7 @@ export function ThemeButton() {
   const { t } = useTranslation();
   const mode = useThemeMode();
   const Icon = themeIcons[mode];
-  const label = t('theme.label', { mode: t(`theme.${mode}`) });
+  const label = t("theme.label", { mode: t(`theme.${mode}`) });
   const next = themeModes[(themeModes.indexOf(mode) + 1) % themeModes.length];
 
   return (
@@ -198,7 +198,7 @@ export function ThemeButton() {
 }
 
 const menuItemClass =
-  'flex min-h-11 cursor-pointer items-center rounded-xl px-3 text-[15px] font-semibold outline-none data-focused:bg-chip';
+  "flex min-h-11 cursor-pointer items-center rounded-xl px-3 text-[15px] font-semibold outline-none data-focused:bg-chip";
 
 function UserMenu({ user, isProfile }: { user: User; isProfile: boolean }) {
   const { t } = useTranslation();
@@ -212,8 +212,8 @@ function UserMenu({ user, isProfile }: { user: User; isProfile: boolean }) {
   return (
     <MenuTrigger>
       <Button
-        aria-label={t('app.user', { name: user.displayName })}
-        className={`grid size-11 cursor-pointer place-items-center rounded-full bg-card text-[15px] font-semibold outline-accent ${isProfile ? 'border-2 border-ink' : 'border border-line'}`}
+        aria-label={t("app.user", { name: user.displayName })}
+        className={`grid size-11 cursor-pointer place-items-center rounded-full bg-card text-[15px] font-semibold outline-accent ${isProfile ? "border-2 border-ink" : "border border-line"}`}
       >
         {user.displayName.charAt(0)}
       </Button>
@@ -223,11 +223,11 @@ function UserMenu({ user, isProfile }: { user: User; isProfile: boolean }) {
       >
         <div className="px-3 pt-2 pb-1 text-sm text-muted">{user.displayName}</div>
         <Menu className="outline-none">
-          <MenuItem onAction={() => void navigate({ to: '/profile' })} className={menuItemClass}>
-            {t('app.profile')}
+          <MenuItem onAction={() => void navigate({ to: "/profile" })} className={menuItemClass}>
+            {t("app.profile")}
           </MenuItem>
           <MenuItem onAction={() => signOut.mutate()} className={menuItemClass}>
-            {t('app.logout')}
+            {t("app.logout")}
           </MenuItem>
         </Menu>
       </Popover>

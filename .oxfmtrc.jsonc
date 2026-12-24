@@ -1,7 +1,5 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  "singleQuote": true,
-  "sortPackageJson": false,
   "overrides": [{ "files": ["*.md"], "options": { "proseWrap": "always" } }],
   "ignorePatterns": [
     "dist",

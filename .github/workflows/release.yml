@@ -21,7 +21,7 @@ on:
         description: Highlights for the release notes (optional). Plain markdown, multi-line OK. Rendered above the commit list.
         type: string
         required: false
-        default: ''
+        default: ""
 
 permissions:
   contents: write

@@ -1,26 +1,26 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { getRouteApi, Link } from '@tanstack/react-router';
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Button, ToggleButton } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button, ToggleButton } from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import type { RecipeSummary } from '../../shared/recipe.ts';
-import { recipeListQuery, tagsQuery } from '../api.ts';
-import { useBackState } from '../back.tsx';
-import { ChevronUpIcon, ClockIcon } from '../components/icons.tsx';
-import { RecipePhoto } from '../components/RecipePhoto.tsx';
-import { RecipeSearchField } from '../components/RecipeSearchField.tsx';
-import { UntestedRibbon } from '../components/UntestedRibbon.tsx';
-import { useDragSource } from '../editor/sortable.tsx';
-import { useFormatMinutes } from '../format.ts';
-import { headerSearchMedia, useMediaQuery } from '../media.ts';
-import { useWeekPanel } from '../week/WeekPanelArea.tsx';
+import type { RecipeSummary } from "../../shared/recipe.ts";
+import { recipeListQuery, tagsQuery } from "../api.ts";
+import { useBackState } from "../back.tsx";
+import { ChevronUpIcon, ClockIcon } from "../components/icons.tsx";
+import { RecipePhoto } from "../components/RecipePhoto.tsx";
+import { RecipeSearchField } from "../components/RecipeSearchField.tsx";
+import { UntestedRibbon } from "../components/UntestedRibbon.tsx";
+import { useDragSource } from "../editor/sortable.tsx";
+import { useFormatMinutes } from "../format.ts";
+import { headerSearchMedia, useMediaQuery } from "../media.ts";
+import { useWeekPanel } from "../week/WeekPanelArea.tsx";
 
-const route = getRouteApi('/_main/');
+const route = getRouteApi("/_main/");
 
 export function RecipeListPage() {
   const { t } = useTranslation();
-  const { q = '', tags = [] } = route.useSearch();
+  const { q = "", tags = [] } = route.useSearch();
   const navigate = route.useNavigate();
   const list = useQuery({
     ...recipeListQuery({ q, tags }),
@@ -37,8 +37,8 @@ export function RecipeListPage() {
         const recipe = list.data?.recipes.find((r) => r.id === id);
         return recipe && { text: recipe.title, recipeId: recipe.id };
       },
-      hint: t('weekPanel.recipeHint'),
-      touchHint: t('weekPanel.recipeTouchHint'),
+      hint: t("weekPanel.recipeHint"),
+      touchHint: t("weekPanel.recipeTouchHint"),
     },
     beforeToggle: keepTopCard,
   });
@@ -55,7 +55,7 @@ export function RecipeListPage() {
 
   return (
     <main className="mx-auto flex max-w-290 flex-col gap-7 px-4 pt-8 pb-16 sm:px-6 sm:pt-10 md:pt-6">
-      <h1 className="sr-only">{t('app.recipes')}</h1>
+      <h1 className="sr-only">{t("app.recipes")}</h1>
       {/* The tags wrap below the search field unless they get at least 23rem beside it. */}
       <div className="flex flex-wrap items-start gap-5">
         {!headerSearch && (
@@ -69,7 +69,7 @@ export function RecipeListPage() {
         )}
         <div
           role="group"
-          aria-label={t('list.filterByTag')}
+          aria-label={t("list.filterByTag")}
           className="flex flex-[1_1_23rem] flex-wrap gap-2"
         >
           {allTags.map((tag) => (
@@ -87,27 +87,27 @@ export function RecipeListPage() {
               onPress={() => setSearch({ q: undefined, tags: undefined })}
               className="min-h-10 cursor-pointer px-3 text-sm font-semibold text-accent-strong underline"
             >
-              {t('list.clear')}
+              {t("list.clear")}
             </Button>
           )}
         </div>
       </div>
 
       {list.isPending ? (
-        <p className="text-muted">{t('common.loading')}</p>
+        <p className="text-muted">{t("common.loading")}</p>
       ) : list.isError ? (
-        <p className="text-accent-strong">{t('common.loadError')}</p>
+        <p className="text-accent-strong">{t("common.loadError")}</p>
       ) : (
         <>
-          <p className="text-[15px] text-muted">{t('list.count', { count: list.data.total })}</p>
+          <p className="text-[15px] text-muted">{t("list.count", { count: list.data.total })}</p>
           {list.data.recipes.length ? (
             // Narrower cards beside the week panel keep three columns on a laptop screen.
             <ul
               ref={listRef}
               className={`grid gap-x-6 gap-y-7 ${
                 panelOpen
-                  ? 'grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))]'
-                  : 'grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]'
+                  ? "grid-cols-[repeat(auto-fill,minmax(min(220px,100%),1fr))]"
+                  : "grid-cols-[repeat(auto-fill,minmax(min(250px,100%),1fr))]"
               }`}
             >
               {list.data.recipes.map((recipe) => (
@@ -118,8 +118,8 @@ export function RecipeListPage() {
             </ul>
           ) : (
             <div className="flex flex-col items-center gap-2 rounded-[18px] border border-dashed border-field px-6 py-16 text-center">
-              <p className="font-display text-[22px] font-bold">{t('list.noResults')}</p>
-              <p className="text-muted">{t('list.noResultsHint')}</p>
+              <p className="font-display text-[22px] font-bold">{t("list.noResults")}</p>
+              <p className="text-muted">{t("list.noResultsHint")}</p>
             </div>
           )}
         </>
@@ -164,18 +164,18 @@ function useKeepTopCard(listRef: RefObject<HTMLUListElement | null>) {
 // with 16 or 24 px padding, the columns are at least 250 px with a 24 px gap, and
 // the card has 10 px padding. Each value is the widest photo in its range.
 const photoSizes = [
-  '(min-width: 1120px) 270px',
-  '(min-width: 846px) calc((100vw - 96px) / 3 - 20px)',
-  '(min-width: 556px) calc((100vw - 56px) / 2 - 20px)',
-  'calc(100vw - 52px)',
-].join(', ');
+  "(min-width: 1120px) 270px",
+  "(min-width: 846px) calc((100vw - 96px) / 3 - 20px)",
+  "(min-width: 556px) calc((100vw - 56px) / 2 - 20px)",
+  "calc(100vw - 52px)",
+].join(", ");
 
-const recipeDragType = 'application/x-cookbook-recipe';
+const recipeDragType = "application/x-cookbook-recipe";
 
 /** While the week panel is open, a `draggable` card can be dragged onto a day of the panel. */
 function RecipeCard({ recipe, draggable }: { recipe: RecipeSummary; draggable: boolean }) {
   const formatMinutes = useFormatMinutes();
-  const backState = useBackState('recipe.allRecipes');
+  const backState = useBackState("recipe.allRecipes");
   const drag = useDragSource({
     type: recipeDragType,
     itemKey: recipe.id,
@@ -191,7 +191,7 @@ function RecipeCard({ recipe, draggable }: { recipe: RecipeSummary; draggable: b
       state={backState}
       {...drag}
       className={`relative flex w-full flex-col gap-3 rounded-[18px] border border-line-soft bg-card p-2.5 pb-4 text-ink no-underline transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_var(--color-shadow)] ${
-        draggable ? 'cursor-grab select-none [-webkit-touch-callout:none]' : ''
+        draggable ? "cursor-grab select-none [-webkit-touch-callout:none]" : ""
       }`}
     >
       <RecipePhoto
@@ -212,7 +212,7 @@ function RecipeCard({ recipe, draggable }: { recipe: RecipeSummary; draggable: b
               {formatMinutes(minutes)}
             </span>
           )}
-          <span>{recipe.tags.join(' · ')}</span>
+          <span>{recipe.tags.join(" · ")}</span>
         </div>
       </div>
       {/* The corner is the card's rounded-[18px] minus its 1 px border. */}
@@ -231,21 +231,21 @@ function BackToTop({ besidePanel }: { besidePanel: boolean }) {
   useEffect(() => {
     const update = () => setVisible(window.scrollY > window.innerHeight * backToTopThreshold);
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
   }, []);
   if (!visible) return null;
 
   const scrollToTop = () => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
   };
   return (
     <Button
       onPress={scrollToTop}
-      aria-label={t('list.backToTop')}
+      aria-label={t("list.backToTop")}
       // Keeps the button off the open week panel.
-      style={besidePanel ? { right: 'calc(var(--week-panel-width) + 5rem)' } : undefined}
+      style={besidePanel ? { right: "calc(var(--week-panel-width) + 5rem)" } : undefined}
       className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] grid size-12 cursor-pointer place-items-center rounded-full border border-line bg-card text-ink shadow-[0_6px_20px_var(--color-shadow)] outline-accent sm:right-6 sm:bottom-6"
     >
       <ChevronUpIcon size={22} />

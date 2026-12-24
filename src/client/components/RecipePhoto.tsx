@@ -1,15 +1,15 @@
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 
-import type { Photo } from '../../shared/recipe.ts';
-import { PlateIcon } from './icons.tsx';
+import type { Photo } from "../../shared/recipe.ts";
+import { PlateIcon } from "./icons.tsx";
 
 const tones = [
-  'bg-photo-1',
-  'bg-photo-2',
-  'bg-photo-3',
-  'bg-photo-4',
-  'bg-photo-5',
-  'bg-photo-6',
+  "bg-photo-1",
+  "bg-photo-2",
+  "bg-photo-3",
+  "bg-photo-4",
+  "bg-photo-5",
+  "bg-photo-6",
 ] as const;
 
 /** Picks a stable background tone from the recipe id. */
@@ -24,7 +24,7 @@ function tone(id: string): string {
 const fullPhotoWidth = 1600;
 
 // An illustration is shown in grayscale under an accent-colored layer.
-const illustrationFilter = 'grayscale contrast-105';
+const illustrationFilter = "grayscale contrast-105";
 
 function IllustrationTone() {
   return <span aria-hidden className="absolute inset-0 bg-accent opacity-35 mix-blend-multiply" />;
@@ -39,19 +39,19 @@ export function RecipePhoto(props: {
   recipeId: string;
   photo: Photo | null;
   sizes?: string;
-  loading?: 'lazy' | 'eager';
+  loading?: "lazy" | "eager";
   className?: string;
   iconSize?: number;
   label?: string;
 }) {
-  const { recipeId, photo, sizes, loading, className = '', iconSize, label } = props;
+  const { recipeId, photo, sizes, loading, className = "", iconSize, label } = props;
   const { t } = useTranslation();
   if (photo) {
     // The short side is the width for a portrait photo and less than it otherwise,
     // so the browser never picks a size that is too small for the crop.
     const srcSet = sizes
       ? [...photo.sizes.map((s) => `${s.url} ${s.size}w`), `${photo.url} ${fullPhotoWidth}w`].join(
-          ', ',
+          ", ",
         )
       : undefined;
     const img = (
@@ -75,7 +75,7 @@ export function RecipePhoto(props: {
         {img}
         <IllustrationTone />
         <span className="absolute bottom-2 left-2.5 text-xs font-semibold tracking-[0.04em] text-white uppercase text-shadow-[0_1px_3px_rgb(0_0_0/0.5)] @md:bottom-3.5 @md:left-4.5 @md:text-sm">
-          {t('recipe.illustration')}
+          {t("recipe.illustration")}
         </span>
       </div>
     );
@@ -99,9 +99,9 @@ export function RecipeThumb(props: {
   photo: Photo | null;
   className?: string;
   iconSize?: number;
-  loading?: 'lazy' | 'eager';
+  loading?: "lazy" | "eager";
 }) {
-  const { recipeId, photo, className = '', iconSize, loading } = props;
+  const { recipeId, photo, className = "", iconSize, loading } = props;
   if (photo) {
     const url = photo.sizes[0]?.url ?? photo.url;
     if (!photo.illustration) {

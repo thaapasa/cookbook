@@ -1,12 +1,12 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { randomUUID } from "node:crypto";
+import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
 
-import sharp from 'sharp';
+import sharp from "sharp";
 
-import type { Photo } from '../shared/recipe.ts';
+import type { Photo } from "../shared/recipe.ts";
 
-export const imagesDir = path.resolve(process.env.IMAGES_DIR ?? 'data/images');
+export const imagesDir = path.resolve(process.env.IMAGES_DIR ?? "data/images");
 await mkdir(imagesDir, { recursive: true });
 
 // Wide enough for the recipe page on a high-density screen.
@@ -48,7 +48,7 @@ export function photoUrls(name: string | null, illustration: boolean): Photo | n
 export async function savePhoto(data: Buffer): Promise<string> {
   const image = await sharp(data)
     .rotate()
-    .resize(maxSize, maxSize, { fit: 'inside', withoutEnlargement: true })
+    .resize(maxSize, maxSize, { fit: "inside", withoutEnlargement: true })
     .webp({ quality })
     .toBuffer();
   // A new name for each upload, so that browsers do not show a cached old photo.
@@ -114,7 +114,7 @@ async function saveSmallerSize(
   size: number,
 ): Promise<void> {
   const data = await sharp(image)
-    .resize(size, size, { fit: 'outside', withoutEnlargement: true })
+    .resize(size, size, { fit: "outside", withoutEnlargement: true })
     .webp({ quality })
     .toBuffer();
   await writeImage(sizedFileName(name, size), data, dir);

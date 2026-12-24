@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { z } from 'zod';
+import { useCallback, useState } from "react";
+import { z } from "zod";
 
 /**
  * What the user has marked in the cooking view. A new field needs a default,
@@ -18,7 +18,7 @@ export const emptyCookingState: CookingState = { done: [], activeStep: null };
 /** Long enough for a slow recipe, short enough that the next day starts fresh. */
 export const cookingStateLifetimeMs = 12 * 60 * 60 * 1000;
 
-const keyPrefix = 'cooking:';
+const keyPrefix = "cooking:";
 
 export function isEmpty(state: CookingState): boolean {
   return state.done.length === 0 && state.activeStep === null;

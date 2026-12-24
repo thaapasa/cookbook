@@ -7,20 +7,20 @@ import {
   type Week,
   weekdayOf,
   weekdays,
-} from '../../shared/integration.ts';
-import type { Photo } from '../../shared/recipe.ts';
+} from "../../shared/integration.ts";
+import type { Photo } from "../../shared/recipe.ts";
 import {
   addDays,
   toIsoDate,
   type WeekPlanEntry,
   weekStart,
   weekStartDay,
-} from '../../shared/week-plan.ts';
-import { absoluteUrl } from '../public-url.ts';
-import { listEntries } from '../week-plan/repository.ts';
+} from "../../shared/week-plan.ts";
+import { absoluteUrl } from "../public-url.ts";
+import { listEntries } from "../week-plan/repository.ts";
 
 /** Marks a page as opened from another system, so that its back links go back there. */
-const external = '?from=external';
+const external = "?from=external";
 
 export function getSettings(): Settings {
   return { weekStartDay: weekdays[weekStartDay] };

@@ -1,6 +1,6 @@
-import type { User } from '../../shared/auth.ts';
-import { sql } from '../db.ts';
-import { hashToken, newToken } from './tokens.ts';
+import type { User } from "../../shared/auth.ts";
+import { sql } from "../db.ts";
+import { hashToken, newToken } from "./tokens.ts";
 
 const sessionDays = 90;
 // Extend the session at most once a day, not on every request.

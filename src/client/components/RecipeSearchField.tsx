@@ -1,17 +1,17 @@
-import { useNavigate } from '@tanstack/react-router';
-import type { KeyboardEvent } from 'react';
-import { Button, ComboBox, Input, ListBox, Popover } from 'react-aria-components';
-import { useTranslation } from 'react-i18next';
+import { useNavigate } from "@tanstack/react-router";
+import type { KeyboardEvent } from "react";
+import { Button, ComboBox, Input, ListBox, Popover } from "react-aria-components";
+import { useTranslation } from "react-i18next";
 
-import type { RecipeSummary } from '../../shared/recipe.ts';
-import { useBackState } from '../back.tsx';
+import type { RecipeSummary } from "../../shared/recipe.ts";
+import { useBackState } from "../back.tsx";
 import {
   maxSuggestions,
   RecipeOption,
   suggestionsPopoverClass,
   useMenuFollowsInput,
-} from '../week/RecipeSearch.tsx';
-import { CloseIcon, SearchIcon } from './icons.tsx';
+} from "../week/RecipeSearch.tsx";
+import { CloseIcon, SearchIcon } from "./icons.tsx";
 
 /**
  * The recipe search field. While the user types, it suggests the best matching
@@ -34,14 +34,14 @@ export function RecipeSearchField(props: {
   const { value, matches, onChange, onSelect, onEnter, compact = false } = props;
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const backState = useBackState('recipe.allRecipes');
+  const backState = useBackState("recipe.allRecipes");
   const suggestions = value.trim() ? matches.slice(0, maxSuggestions) : [];
   const openRecipe = (recipeId: string) =>
-    void navigate({ to: '/recipes/$recipeId', params: { recipeId }, state: backState });
+    void navigate({ to: "/recipes/$recipeId", params: { recipeId }, state: backState });
 
   return (
     <ComboBox
-      aria-label={t('list.search')}
+      aria-label={t("list.search")}
       inputValue={value}
       onInputChange={onChange}
       selectedKey={null}
@@ -56,13 +56,13 @@ export function RecipeSearchField(props: {
     >
       <SearchInput
         matchCount={suggestions.length}
-        onClear={() => onChange('')}
+        onClear={() => onChange("")}
         onEnter={onEnter}
         compact={compact}
       />
       {/* Above the field, the start of the list can go out of view. */}
       <Popover placement="bottom start" shouldFlip={false} className={suggestionsPopoverClass}>
-        <ListBox aria-label={t('list.suggestions')} className="flex flex-col gap-0.5 outline-none">
+        <ListBox aria-label={t("list.suggestions")} className="flex flex-col gap-0.5 outline-none">
           {suggestions.map((recipe) => (
             <RecipeOption key={recipe.id} recipe={recipe} />
           ))}
@@ -73,11 +73,11 @@ export function RecipeSearchField(props: {
 }
 
 const inputClass = {
-  normal: 'h-14 rounded-2xl pr-14 pl-13 text-[17px]',
-  compact: 'h-11 rounded-full pr-11 pl-12 text-base',
+  normal: "h-14 rounded-2xl pr-14 pl-13 text-[17px]",
+  compact: "h-11 rounded-full pr-11 pl-12 text-base",
 };
 
-const clearClass = { normal: 'right-2 size-11', compact: 'right-1 size-9' };
+const clearClass = { normal: "right-2 size-11", compact: "right-1 size-9" };
 
 /** The input of the search field. Enter closes the on-screen keyboard to show the recipe grid. */
 function SearchInput(props: {
@@ -89,9 +89,9 @@ function SearchInput(props: {
   const { matchCount, onClear, onEnter, compact } = props;
   const { t } = useTranslation();
   const state = useMenuFollowsInput(matchCount);
-  const variant = compact ? 'compact' : 'normal';
+  const variant = compact ? "compact" : "normal";
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && state?.selectionManager.focusedKey == null) {
+    if (e.key === "Enter" && state?.selectionManager.focusedKey == null) {
       state?.close();
       e.currentTarget.blur();
       onEnter?.();
@@ -108,14 +108,14 @@ function SearchInput(props: {
         type="search"
         enterKeyHint="search"
         onKeyDown={onKeyDown}
-        placeholder={t('list.searchPlaceholder')}
+        placeholder={t("list.searchPlaceholder")}
         className={`w-full border border-field bg-card outline-accent [&::-webkit-search-cancel-button]:hidden ${inputClass[variant]}`}
       />
       {state?.inputValue && (
         // A button in a combo box opens the menu unless its slot is null.
         <Button
           slot={null}
-          aria-label={t('list.clearSearch')}
+          aria-label={t("list.clearSearch")}
           onPress={onClear}
           className={`absolute top-1/2 grid -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted hover:bg-chip ${clearClass[variant]}`}
         >

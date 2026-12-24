@@ -1,6 +1,6 @@
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
-import { ApiError, meQuery, onLoginChange } from './api.ts';
+import { ApiError, meQuery, onLoginChange } from "./api.ts";
 
 /**
  * A request that fails with 401 while the user is logged in means that the session

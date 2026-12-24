@@ -1,11 +1,11 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
 
-import { addDays, type WeekPlanEntry, weekStart } from '../../shared/week-plan.ts';
-import { fetchWeekPlan, weekPlanBoundsQuery, weekPlanPollMs, weekPlanQuery } from '../api.ts';
-import { queryClient } from '../query-client.ts';
-import { currentWeekStart } from './dates.ts';
-import { batchRange, lastStreamWeek, nextBatch, weeksNewestFirst } from './stream.ts';
+import { addDays, type WeekPlanEntry, weekStart } from "../../shared/week-plan.ts";
+import { fetchWeekPlan, weekPlanBoundsQuery, weekPlanPollMs, weekPlanQuery } from "../api.ts";
+import { queryClient } from "../query-client.ts";
+import { currentWeekStart } from "./dates.ts";
+import { batchRange, lastStreamWeek, nextBatch, weeksNewestFirst } from "./stream.ts";
 
 /** A week of the stream, with its entries from the request that read it. */
 export type StreamWeek = { start: string; entries: WeekPlanEntry[] | undefined };
@@ -51,7 +51,7 @@ export function useWeekStream() {
   const hasPast = first !== null && weekStart(first) < current;
 
   const future = useQuery({
-    queryKey: ['week-stream', 'future', current, lastWeek],
+    queryKey: ["week-stream", "future", current, lastWeek],
     queryFn: () => readWeeks(current, addDays(lastWeek, 6)),
     enabled: hasBounds,
     refetchInterval: weekPlanPollMs,
@@ -60,7 +60,7 @@ export function useWeekStream() {
   });
 
   const past = useInfiniteQuery({
-    queryKey: ['week-stream', 'past', current],
+    queryKey: ["week-stream", "past", current],
     queryFn: ({ pageParam }) => {
       const { from, to } = batchRange(pageParam);
       return readWeeks(from, to);

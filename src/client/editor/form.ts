@@ -1,11 +1,11 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 import {
   OptionalText,
   type Recipe,
   RecipeInput,
   type SaveRecipeRequest,
-} from '../../shared/recipe.ts';
+} from "../../shared/recipe.ts";
 
 let keyCounter = 0;
 
@@ -18,14 +18,14 @@ export const newKey = () => `k${++keyCounter}`;
 const Minutes = z
   .string()
   .trim()
-  .regex(/^\d*$/, 'wholeMinutes')
+  .regex(/^\d*$/, "wholeMinutes")
   .transform((s) => (s ? Number(s) : null));
 
 const Ingredient = z
   .object({ key: z.string(), amount: z.string(), name: z.string(), note: z.string() })
   .refine((i) => i.name.trim() || !(i.amount.trim() || i.note.trim()), {
-    path: ['name'],
-    message: 'required',
+    path: ["name"],
+    message: "required",
   });
 
 const Step = z.object({ key: z.string(), text: z.string() });
@@ -44,7 +44,7 @@ const Note = z.object({
  * times are text. `toSaveRequest` turns the values into a `RecipeInput`.
  */
 export const EditorForm = z.object({
-  title: z.string().trim().min(1, 'required'),
+  title: z.string().trim().min(1, "required"),
   description: z.string(),
   servings: z.string(),
   activeMinutes: Minutes,
@@ -61,52 +61,52 @@ export const EditorForm = z.object({
 });
 export type EditorValues = z.input<typeof EditorForm>;
 export type EditorOutput = z.output<typeof EditorForm>;
-export type IngredientRow = EditorValues['ingredientGroups'][number]['items'][number];
-export type StepRow = EditorValues['stepGroups'][number]['items'][number];
-export type NoteRow = EditorValues['notes'][number];
+export type IngredientRow = EditorValues["ingredientGroups"][number]["items"][number];
+export type StepRow = EditorValues["stepGroups"][number]["items"][number];
+export type NoteRow = EditorValues["notes"][number];
 
 export const newIngredient = (): IngredientRow => ({
   key: newKey(),
-  amount: '',
-  name: '',
-  note: '',
+  amount: "",
+  name: "",
+  note: "",
 });
-export const newStep = (): StepRow => ({ key: newKey(), text: '' });
+export const newStep = (): StepRow => ({ key: newKey(), text: "" });
 
 export function toFormValues(recipe: Recipe | undefined): EditorValues {
-  const minutes = (m: number | null | undefined) => (m == null ? '' : String(m));
+  const minutes = (m: number | null | undefined) => (m == null ? "" : String(m));
   const ingredientGroups = recipe?.ingredientGroups.length
     ? recipe.ingredientGroups
     : [{ name: null, ingredients: [] }];
   const stepGroups = recipe?.stepGroups.length ? recipe.stepGroups : [{ name: null, steps: [] }];
   return {
-    title: recipe?.title ?? '',
-    description: recipe?.description ?? '',
-    servings: recipe?.servings ?? '',
+    title: recipe?.title ?? "",
+    description: recipe?.description ?? "",
+    servings: recipe?.servings ?? "",
     activeMinutes: minutes(recipe?.activeMinutes),
     totalMinutes: minutes(recipe?.totalMinutes),
-    source: recipe?.source ?? '',
+    source: recipe?.source ?? "",
     tags: recipe?.tags ?? [],
     ingredientGroups: ingredientGroups.map((g) => ({
       key: newKey(),
-      name: g.name ?? '',
+      name: g.name ?? "",
       items: g.ingredients.length
         ? g.ingredients.map((i) => ({
             key: newKey(),
-            amount: i.amount ?? '',
+            amount: i.amount ?? "",
             name: i.name,
-            note: i.note ?? '',
+            note: i.note ?? "",
           }))
         : [newIngredient()],
     })),
     stepGroups: stepGroups.map((g) => ({
       key: newKey(),
-      name: g.name ?? '',
+      name: g.name ?? "",
       items: g.steps.length ? g.steps.map((text) => ({ key: newKey(), text })) : [newStep()],
     })),
     notes: (recipe?.notes ?? []).map((n) => ({ key: newKey(), ...n })),
     untested: recipe?.untested ?? false,
-    revisionNote: '',
+    revisionNote: "",
   };
 }
 

@@ -1,8 +1,8 @@
-import { useCallback, useState } from 'react';
-import { z } from 'zod';
+import { useCallback, useState } from "react";
+import { z } from "zod";
 
-import { addDays, IsoDate, weekStart } from '../../shared/week-plan.ts';
-import { currentWeekStart } from './dates.ts';
+import { addDays, IsoDate, weekStart } from "../../shared/week-plan.ts";
+import { currentWeekStart } from "./dates.ts";
 
 /** Whether the week panel is open, and the start of the week it shows. */
 const PanelState = z.object({ open: z.boolean(), start: IsoDate });
@@ -13,7 +13,7 @@ const Saved = z.object({ savedAt: z.number(), state: PanelState });
 /** Long enough for one planning session. After a break, the panel starts on next week again. */
 export const panelStateLifetimeMs = 24 * 60 * 60 * 1000;
 
-const storageKey = 'week-panel';
+const storageKey = "week-panel";
 
 export function defaultPanelState(): PanelState {
   return { open: false, start: addDays(currentWeekStart(), 7) };

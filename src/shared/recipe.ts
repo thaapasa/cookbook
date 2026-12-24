@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /** Free text where an empty value is stored as `null`. */
 export const OptionalText = z
@@ -16,8 +16,8 @@ const Minutes = z
 // Descriptions that both the input and the output schemas use.
 const groupNameInfo =
   'A heading such as "Kastike" when the recipe has several parts. Null when there is only one group.';
-const activeMinutesInfo = 'Hands-on time in minutes.';
-const totalMinutesInfo = 'Time from start to finish in minutes, including waiting and baking.';
+const activeMinutesInfo = "Hands-on time in minutes.";
+const totalMinutesInfo = "Time from start to finish in minutes, including waiting and baking.";
 
 export const IngredientInput = z.object({
   amount: OptionalText.describe(
@@ -44,7 +44,7 @@ export const StepGroupInput = z.object({
   steps: z
     .array(z.string().trim().min(1))
     .describe(
-      'One step per item, as plain text. The recipe page numbers the steps across all groups, so leave the numbers out.',
+      "One step per item, as plain text. The recipe page numbers the steps across all groups, so leave the numbers out.",
     ),
 });
 
@@ -52,7 +52,7 @@ export const StepGroupInput = z.object({
 export const RecipeInput = z.object({
   title: z.string().trim().min(1),
   description: OptionalText.describe(
-    'A short introduction to the dish, shown under the title. Plain text.',
+    "A short introduction to the dish, shown under the title. Plain text.",
   ),
   servings: OptionalText.describe('Free text, such as "4 annosta" or "1 pelti (24 palaa)".'),
   activeMinutes: Minutes.describe(activeMinutesInfo),
@@ -72,7 +72,7 @@ export const RecipeInput = z.object({
     .boolean()
     .nullish()
     .describe(
-      'True if nobody has made the recipe yet. The app marks such a recipe with a ribbon. A new recipe defaults to false. When editing, leave it out or send null to keep the current value.',
+      "True if nobody has made the recipe yet. The app marks such a recipe with a ribbon. A new recipe defaults to false. When editing, leave it out or send null to keep the current value.",
     ),
 });
 export type RecipeInput = z.input<typeof RecipeInput>;
@@ -89,17 +89,17 @@ export type SaveRecipeRequest = z.input<typeof SaveRecipeRequest>;
 
 export const RecipeVersion = z
   .int()
-  .describe('Goes up on every change to the recipe, its photo or its notes.');
+  .describe("Goes up on every change to the recipe, its photo or its notes.");
 
 /** The body of a request that updates a recipe in the app. */
 export const UpdateRecipeRequest = SaveRecipeRequest.extend({
-  version: RecipeVersion.describe('The version that the editor loaded.'),
+  version: RecipeVersion.describe("The version that the editor loaded."),
 });
 export type UpdateRecipeRequest = z.input<typeof UpdateRecipeRequest>;
 
 export const Note = z.object({
   id: z.uuid(),
-  authorName: z.string().describe('Display name of the user who wrote the note.'),
+  authorName: z.string().describe("Display name of the user who wrote the note."),
   text: z.string(),
   createdAt: z.iso.datetime(),
 });
@@ -125,18 +125,18 @@ const StepGroup = z.object({
 });
 
 export const Photo = z.object({
-  url: z.string().describe('Path of the full photo on the cookbook site.'),
+  url: z.string().describe("Path of the full photo on the cookbook site."),
   sizes: z
     .array(
       z.object({
-        size: z.int().describe('Length of the short side in pixels.'),
+        size: z.int().describe("Length of the short side in pixels."),
         url: z.string(),
       }),
     )
-    .describe('Smaller sizes of the photo, smallest first.'),
+    .describe("Smaller sizes of the photo, smallest first."),
   illustration: z
     .boolean()
-    .describe('True if the photo shows a similar dish, not this recipe as made.'),
+    .describe("True if the photo shows a similar dish, not this recipe as made."),
 });
 export type Photo = z.infer<typeof Photo>;
 
@@ -155,10 +155,10 @@ export const Recipe = z.object({
   tags: z.array(z.string()),
   ingredientGroups: z.array(IngredientGroup),
   stepGroups: z.array(StepGroup),
-  photo: Photo.nullable().describe('Null if there is no photo.'),
-  notes: z.array(Note).describe('Newest first.'),
+  photo: Photo.nullable().describe("Null if there is no photo."),
+  notes: z.array(Note).describe("Newest first."),
   version: RecipeVersion,
-  untested: z.boolean().describe('True if nobody has made the recipe yet.'),
+  untested: z.boolean().describe("True if nobody has made the recipe yet."),
 });
 export type Recipe = z.infer<typeof Recipe>;
 
@@ -188,21 +188,21 @@ export type RecipeListQuery = z.input<typeof RecipeListQuery>;
 
 export const RecipeList = z.object({
   recipes: z.array(RecipeSummary),
-  total: z.int().describe('Number of matching recipes on all pages.'),
-  page: z.int().optional().describe('Missing when the list has all matching recipes.'),
+  total: z.int().describe("Number of matching recipes on all pages."),
+  page: z.int().optional().describe("Missing when the list has all matching recipes."),
   pageSize: z.int().optional(),
 });
 export type RecipeList = z.infer<typeof RecipeList>;
 
 export const TagCount = z.object({
   name: z.string(),
-  count: z.int().describe('Number of recipes with the tag.'),
+  count: z.int().describe("Number of recipes with the tag."),
 });
 export type TagCount = z.infer<typeof TagCount>;
 
 export const IngredientNameCount = z.object({
   name: z.string(),
-  count: z.int().describe('Number of recipes that use the ingredient.'),
+  count: z.int().describe("Number of recipes that use the ingredient."),
 });
 export type IngredientNameCount = z.infer<typeof IngredientNameCount>;
 

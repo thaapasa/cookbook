@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from "vitest";
 
-import { RecipeInput } from './recipe.ts';
+import { RecipeInput } from "./recipe.ts";
 
-describe('RecipeInput', () => {
-  it('trims text, stores empty text as null and fills defaults', () => {
-    expect(RecipeInput.parse({ title: '  Pulla ', description: '  ', servings: '' })).toEqual({
-      title: 'Pulla',
+describe("RecipeInput", () => {
+  it("trims text, stores empty text as null and fills defaults", () => {
+    expect(RecipeInput.parse({ title: "  Pulla ", description: "  ", servings: "" })).toEqual({
+      title: "Pulla",
       description: null,
       servings: null,
       activeMinutes: null,
@@ -17,7 +17,7 @@ describe('RecipeInput', () => {
     });
   });
 
-  it('requires a title', () => {
-    expect(RecipeInput.safeParse({ title: ' ' }).success).toBe(false);
+  it("requires a title", () => {
+    expect(RecipeInput.safeParse({ title: " " }).success).toBe(false);
   });
 });

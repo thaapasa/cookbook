@@ -5,5 +5,5 @@ export function sqlString(value: string): string {
 
 /** Writes bytes as an SQL `bytea` expression. */
 export function sqlBytes(value: Buffer): string {
-  return `decode('${value.toString('hex')}', 'hex')`;
+  return `decode('${value.toString("hex")}', 'hex')`;
 }

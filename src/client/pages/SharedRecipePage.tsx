@@ -1,14 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
-import { getRouteApi } from '@tanstack/react-router';
+import { useQuery } from "@tanstack/react-query";
+import { getRouteApi } from "@tanstack/react-router";
 
-import { sharedRecipeQuery } from '../api.ts';
-import { Logo, ThemeButton } from '../components/AppHeader.tsx';
-import { RecipeQueryView } from '../components/RecipeQueryView.tsx';
-import { CookingScreen } from './CookingPage.tsx';
-import { RecipeContent, RecipeMain } from './RecipePage.tsx';
+import { sharedRecipeQuery } from "../api.ts";
+import { Logo, ThemeButton } from "../components/AppHeader.tsx";
+import { RecipeQueryView } from "../components/RecipeQueryView.tsx";
+import { CookingScreen } from "./CookingPage.tsx";
+import { RecipeContent, RecipeMain } from "./RecipePage.tsx";
 
-const route = getRouteApi('/shared/$token');
-const cookRoute = getRouteApi('/shared/$token/cook');
+const route = getRouteApi("/shared/$token");
+const cookRoute = getRouteApi("/shared/$token/cook");
 
 /**
  * A recipe that someone shared with a link. The viewer doesn't need to log in, and
@@ -47,6 +47,6 @@ export function SharedCookingPage() {
   const { token } = cookRoute.useParams();
   const recipe = useQuery(sharedRecipeQuery(token));
   return (
-    <CookingScreen recipe={recipe} closeFallback={{ to: '/shared/$token', params: { token } }} />
+    <CookingScreen recipe={recipe} closeFallback={{ to: "/shared/$token", params: { token } }} />
   );
 }
