@@ -17,11 +17,12 @@ requirements and before the technical notes:
 - "Not required" lists what the app skips on purpose: features it doesn't have, failures it doesn't
   guard against and attacks it doesn't defend against. Agents don't build these, and reviews don't
   raise them. Each item gives the reason, and the change that would make it matter, if one is known.
-- "Free choices" lists details that agents decide on their own. The current code is not a promise,
-  so an agent can change it when there's a reason. An agent can suggest a change to the user instead
-  of making it.
+- "Free choices" lists examples of details that agents decide on their own.
 
-A behavior that no requirement names is a free choice too. Keep it unless a change has a reason.
+Any detail that the specs don't name is a free choice too. The current code is not a promise. When
+changing a free choice gives the current task a better result, such as in design, architecture, or
+user experience, an agent changes it without asking the user. If something must stay a certain way,
+write it as a requirement.
 
 A file can have a "Technical notes" section for plans about the code that a later feature needs,
 such as a refactoring to do when that feature starts. The notes go after the requirements and before

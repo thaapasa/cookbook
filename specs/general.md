@@ -155,9 +155,8 @@ Agents don't spend time on keyboard-only use in plans or reviews.
 
 - The code's internals, such as the API between the client and the server, the database schema, and
   the split into modules. They follow good practices of software architecture, and they keep to the
-  rules of [Saved data](#saved-data). The owner asks for changes when needed. The
-  [integration API](integration-api.md) and the [MCP server](mcp.md) are not internal, because other
-  systems call them.
+  rules of [Saved data](#saved-data). The [integration API](integration-api.md) and the
+  [MCP server](mcp.md) are not internal, because other systems call them.
 - What the server logs, within the log requirement above, and the wording of the log messages. Log
   messages need no translations.
 - Rate limits other than the login limit above. The app doesn't need limits on other requests.
