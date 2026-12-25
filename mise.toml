@@ -2,15 +2,15 @@
 # The Node.js version for development, CI and the Docker image. When you
 # change it, change NODE_VERSION in the Dockerfile too. CI checks that the two
 # match.
-node = "24.22.2"
+node = "24.24.0"
 # For psql and pg_dump, which scripts/copy-prod-db.sh uses. pg_dump refuses to
 # dump a server with a newer major version, so keep this at the major version
 # of the production database.
 postgres = "18"
 # The process manager for local development. See dekit.yaml.
-dekit = "0.10.3"
+dekit = "0.12.1"
 # The prose linter for the docs. See .vale.ini.
-vale = "3.28.1"
+vale = "3.33.1"
 
 [hooks]
 # Install the npm dependencies after the tools. CI installs the exact versions

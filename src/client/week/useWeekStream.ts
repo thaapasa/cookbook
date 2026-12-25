@@ -81,7 +81,7 @@ export function useWeekStream() {
     if (!hasPast || !past.data) return futureWeeks;
     const firstWeek = weekStart(first);
     const pastWeeks = past.data.pages.flatMap((entries, i) => {
-      const newest = past.data.pageParams[i] as string;
+      const newest = past.data.pageParams[i];
       const { from } = batchRange(newest);
       return weeksNewestFirst(from < firstWeek ? firstWeek : from, newest).map((start) => ({
         start,
